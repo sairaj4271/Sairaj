@@ -35,7 +35,7 @@ export const weddingData: WeddingData = {
     },
     bride: {
       name: 'K. Reddy Prasanna',
-      nickname: 'Chathura',
+      nickname: null,
       // TODO: bride's parents, exactly as they should be printed,
       // e.g. "Daughter of Shri ... & Smt. ..."  (hidden while null)
       parentsLine: null,
@@ -113,7 +113,7 @@ export const weddingData: WeddingData = {
     bride: {
       side: "Bride's Family",
       familyName: 'Kandala',
-      member: 'K. Reddy Prasanna (Chathura)',
+      member: 'K. Reddy Prasanna',
       parents: { label: 'Beloved Daughter of', names: ['Smt. K. Lakshmi & Sri K. Bhaskar Naidu'] },
       grandparents: {
         label: 'Granddaughter of',

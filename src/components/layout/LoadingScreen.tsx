@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from 'framer-motion';
 import { GaneshEmblem } from '@/components/common/GaneshEmblem';
 import { FloatingPetals } from '@/components/effects/FloatingPetals';
 import { Parakeet } from '@/components/birds/Parakeet';
@@ -68,6 +68,8 @@ interface LoadingScreenProps {
 /** Full-screen intro loader. Mount inside <AnimatePresence> so it can play its farewell. */
 export function LoadingScreen({ awaitingTap = false, onBegin }: LoadingScreenProps) {
   const reduce = useReducedMotion();
+  // While it fades out (birds flying away), let taps go straight through to the book.
+  const leaving = !useIsPresent();
 
   return (
     <motion.div
@@ -79,8 +81,8 @@ export function LoadingScreen({ awaitingTap = false, onBegin }: LoadingScreenPro
       exit="leave"
       // stays mounted until the birds have left; its children fade individually
       variants={{ leave: { opacity: 1, transition: { duration: reduce ? 0.6 : 1.15 } } }}
-      onClick={awaitingTap ? onBegin : undefined}
-      style={awaitingTap ? { cursor: 'pointer' } : undefined}
+      onClick={awaitingTap && !leaving ? onBegin : undefined}
+      style={leaving ? { pointerEvents: 'none' } : awaitingTap ? { cursor: 'pointer' } : undefined}
     >
       <motion.div className="loading-screen__backdrop" variants={fade} aria-hidden="true" />
       {!reduce && (

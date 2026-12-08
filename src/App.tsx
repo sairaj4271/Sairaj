@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState, type ComponentType } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { IntroScene } from '@/sections/IntroScene/IntroScene';
@@ -16,6 +16,66 @@ import { usePageReady } from '@/hooks/usePageReady';
 import { SeamBird } from '@/components/birds/SeamBird';
 import { BIRD_MOMENTS } from '@/components/birds/birdConfig';
 import '@/components/common/common.css';
+
+/** Sections below the couple introduction, in page order (mounted progressively). */
+const LATER_SECTIONS: ComponentType[] = [
+  FamilyBlessings,
+  SaveTheDate,
+  ReceptionSection,
+  OurStory,
+  LocationSection,
+  RsvpSection, // "A Note for the Couple": always shown; saves to Supabase once connected
+  ClosingSection,
+];
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  cancelIdleCallback?: (id: number) => void;
+};
+
+/**
+ * Adds the later sections one at a time in idle moments (during the opening screen), so the
+ * first render stays small and no single long task freezes taps or scrolling on phones.
+ */
+function useProgressiveCount(total: number) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (count >= total) return;
+    const w = window as IdleWindow;
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setCount((c) => c + 1), { timeout: 150 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(() => setCount((c) => c + 1), 30); // Safari: no idle callback
+    return () => window.clearTimeout(id);
+  }, [count, total]);
+  return count;
+}
+
+/**
+ * The invitation itself. Memoised: it re-renders only when `ready` changes, never because the
+ * music status changes (which happens repeatedly while a song buffers on mobile data).
+ */
+const SiteContent = memo(function SiteContent({ ready }: { ready: boolean }) {
+  const mounted = useProgressiveCount(LATER_SECTIONS.length);
+  return (
+    <main>
+      <h1 className="sr-only">Wedding Invitation of K. Hemanth &amp; K. Reddy Prasanna</h1>
+      <IntroScene ready={ready} />
+      {/* storyteller bird guides the guest from the book into the couple introduction */}
+      <SeamBird
+        moment={BIRD_MOMENTS.couple}
+        aboveSelector="#intro .book-stage"
+        belowSectionSelector="#couple"
+        belowContentSelector="#couple .couple-intro__card-wrap"
+      />
+      <CoupleIntro nextSectionId="family-blessings" />
+      {LATER_SECTIONS.slice(0, mounted).map((Section, i) => (
+        <Section key={i} />
+      ))}
+    </main>
+  );
+});
 
 /**
  * Loading screen, 3D invitation book, couple introduction, Save the Date, the
@@ -59,26 +119,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main>
-        <h1 className="sr-only">Wedding Invitation of K. Hemanth &amp; K. Reddy Prasanna</h1>
-        <IntroScene ready={ready} />
-        {/* storyteller bird guides the guest from the book into the couple introduction */}
-        <SeamBird
-          moment={BIRD_MOMENTS.couple}
-          aboveSelector="#intro .book-stage"
-          belowSectionSelector="#couple"
-          belowContentSelector="#couple .couple-intro__card-wrap"
-        />
-        <CoupleIntro nextSectionId="family-blessings" />
-        <FamilyBlessings />
-        <SaveTheDate />
-        <ReceptionSection />
-        <OurStory />
-        <LocationSection />
-        {/* "A Note for the Couple": always shown; saves to Supabase once connected */}
-        <RsvpSection />
-        <ClosingSection />
-      </main>
+      <SiteContent ready={ready} />
       {/* one shared background-music player; the control appears once the loader is gone */}
       <MusicToggle visible={ready} />
     </MotionConfig>

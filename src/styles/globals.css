@@ -21,7 +21,23 @@ body {
   font-size: 1.125rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip (not hidden): hides sideways overflow without turning <body> into its own scroll
+     container, which on mobile browsers causes "stuck" scrolling and lost momentum */
+  overflow-x: clip;
+}
+@supports not (overflow-x: clip) {
+  body {
+    overflow-x: hidden; /* older browsers only */
+  }
+}
+
+/* Taps on controls respond immediately (no double-tap-zoom wait). Scoped to controls only:
+   page scrolling and pinch zoom are untouched. */
+button,
+a,
+[role='button'],
+.book {
+  touch-action: manipulation;
 }
 
 h1,

@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties } from 'react';
+import { useCallback, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useViewport } from '@/hooks/useViewport';
 import { weddingData } from '@/data/weddingData';
@@ -29,14 +29,31 @@ export function InvitationBook({ onToggle }: InvitationBookProps) {
   // When open the spread is 2x wide; shrink it to fit the screen.
   const openScale = Math.min(1, (vw * 0.88) / (bookW * 2));
 
+  const duration = reduce ? 0 : 1.6;
+
+  // While the cover is moving, extra taps are ignored so a quick double tap can't reverse it
+  // mid-turn and leave the book half-open.
+  const busyUntil = useRef(0);
+
   // Notify the parent outside the state updater (updaters must stay pure).
   const toggle = useCallback(() => {
+    const now = performance.now();
+    if (now < busyUntil.current) return;
+    busyUntil.current = now + duration * 1000;
     const next = !open;
     setOpen(next);
     onToggle?.(next);
-  }, [open, onToggle]);
+  }, [open, onToggle, duration]);
 
-  const duration = reduce ? 0 : 1.6;
+  /**
+   * One click handler for the whole book (the cover button's own click bubbles up here, so
+   * keyboard Enter/Space still works and nothing fires twice). A closed book opens on a tap
+   * anywhere on it: mobile browsers can resolve a tap on the tilted 3D cover to the page
+   * beneath it, which previously did nothing. An open book closes only via the cover.
+   */
+  const onBookClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (!open || (e.target as Element).closest('.book__cover')) toggle();
+  };
 
   return (
     <div className="book-stage">
@@ -46,6 +63,7 @@ export function InvitationBook({ onToggle }: InvitationBookProps) {
         transition={open ? { duration: 0.6 } : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
       >
         <motion.div
+          onClick={onBookClick}
           className="book"
           style={{ '--book-w': `${bookW}px`, '--book-h': `${Math.round(bookW * BOOK_RATIO)}px` } as CSSProperties}
           initial={false}
@@ -67,7 +85,6 @@ export function InvitationBook({ onToggle }: InvitationBookProps) {
             className="book__cover"
             aria-label={open ? 'Close the invitation' : 'Open the invitation'}
             aria-expanded={open}
-            onClick={toggle}
             initial={false}
             animate={{ rotateY: open ? -178 : 0 }}
             transition={{ duration, ease: OPEN_EASE }}

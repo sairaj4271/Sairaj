@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FloatingPetals } from '@/components/effects/FloatingPetals';
 import { InvitationBook } from '@/components/invitation/InvitationBook';
 import { DeliveryBird } from '@/components/birds/DeliveryBird';
 import { BirdFlight } from '@/components/birds/BirdFlight';
 import { BIRD_MOMENTS } from '@/components/birds/birdConfig';
+import { ScrollIndicator } from '@/components/common/ScrollIndicator';
 import { music } from '@/components/music/musicPlayer';
 import './IntroScene.css';
 
@@ -17,6 +18,23 @@ interface IntroSceneProps {
  * The storyteller parakeet delivers the invitation to the book, and flies past again when
  * the book is opened. The book component itself is unchanged.
  */
+/** "Scroll" cue at the foot of the book section; fades away once the guest starts scrolling. */
+function IntroScrollCue({ visible }: { visible: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const shown = visible && !scrolled;
+  return (
+    <div className={`intro-scene__scroll ${shown ? 'is-shown' : ''}`} aria-hidden={!shown} inert={!shown}>
+      <ScrollIndicator targetId="couple" compact />
+    </div>
+  );
+}
+
 export function IntroScene({ ready = true }: IntroSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [bookOpened, setBookOpened] = useState(false);
@@ -44,6 +62,7 @@ export function IntroScene({ ready = true }: IntroSceneProps) {
         }}
       />
       <DeliveryBird play={ready} getTarget={bookRect} />
+      <IntroScrollCue visible={ready} />
       <BirdFlight moment={BIRD_MOMENTS.bookReveal} triggerRef={sectionRef} getLane={laneAboveBook} enabled={bookOpened} />
     </section>
   );

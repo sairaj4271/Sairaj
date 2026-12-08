@@ -94,6 +94,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.scroll-indicator--compact {
+  gap: 4px;
+  padding: 6px 18px;
+}
+.scroll-indicator--compact svg {
+  color: var(--color-gold-deep, #9a7428);
+}
+
 .scroll-indicator__label {
   font-family: var(--font-heading);
   font-size: 0.72rem;

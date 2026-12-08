@@ -6,7 +6,7 @@
 
 export interface Person {
   name: string | null;
-  /** Pet name / alternate name shown in brackets, e.g. "Chathura" */
+  /** Optional pet name / alternate name shown in brackets (null = none) */
   nickname: string | null;
   /** e.g. "Son of ..." / "Daughter of ..." line, exactly as supplied */
   parentsLine: string | null;

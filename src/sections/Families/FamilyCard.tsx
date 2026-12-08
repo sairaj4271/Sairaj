@@ -26,7 +26,7 @@ function Line({ line, prominent }: { line: FamilyLine; prominent?: boolean }) {
   );
 }
 
-/** "K. Reddy Prasanna (Chathura)" -> name, with the bracketed pet name on a smaller line. */
+/** A member name; any bracketed pet name, e.g. "Name (Pet name)", goes on a smaller line. */
 const NICKNAME = /^(.*?)\s*\(([^)]+)\)\s*$/;
 
 /** True if a member name carries a bracketed pet name. */
