@@ -10,7 +10,6 @@ import { OurStory } from '@/sections/OurStory/OurStory';
 import { LocationSection } from '@/sections/Location/LocationSection';
 import { RsvpSection } from '@/sections/Rsvp/RsvpSection';
 import { ClosingSection } from '@/sections/Closing/ClosingSection';
-import { guestWishesAvailable } from '@/lib/guestWishes';
 import { MusicToggle, useMusicStatus } from '@/components/music/MusicToggle';
 import { music } from '@/components/music/musicPlayer';
 import { usePageReady } from '@/hooks/usePageReady';
@@ -76,8 +75,8 @@ export default function App() {
         <ReceptionSection />
         <OurStory />
         <LocationSection />
-        {/* "A Note for the Couple": hidden in production until Supabase is connected */}
-        {guestWishesAvailable && <RsvpSection />}
+        {/* "A Note for the Couple": always shown; saves to Supabase once connected */}
+        <RsvpSection />
         <ClosingSection />
       </main>
       {/* one shared background-music player; the control appears once the loader is gone */}

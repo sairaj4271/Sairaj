@@ -5,7 +5,7 @@ import { FloralSpray } from '@/components/decor/FloralSpray';
 import { weddingData } from '@/data/weddingData';
 import { normalizeMobile } from '@/utils/mobile';
 import { submitGuestWish, WishError, type SubmitResult } from '@/lib/guestWishes';
-import { devMockActive } from '@/lib/supabaseConfig';
+import { wishesPreviewMode } from '@/lib/supabaseConfig';
 import './Rsvp.css';
 
 const content = weddingData.rsvp;
@@ -84,6 +84,8 @@ export function RsvpSection() {
         refs.name.current?.focus();
       } else if (code === 'invalid_message') {
         setServerError(`Please keep your message under ${MESSAGE_MAX} characters.`);
+      } else if (code === 'unavailable' && wishesPreviewMode) {
+        setServerError('This browser is blocking storage, so the preview could not save your note.');
       } else {
         setServerError('We couldn’t send your wishes just now. Please check your connection and try again.');
       }
@@ -146,7 +148,13 @@ export function RsvpSection() {
                 <h3 ref={(el) => el?.focus({ preventScroll: true })} tabIndex={-1} className="rsvp__thanks-title">
                   Thank you, {result.name}!
                 </h3>
-                {result.kind === 'created' ? (
+                {wishesPreviewMode ? (
+                  <p className="rsvp__thanks-text">
+                    {result.kind === 'created'
+                      ? 'Preview only: your note was saved in this browser and has not been sent to the couple yet.'
+                      : 'Preview only: this browser already has a note from this mobile number. Nothing has been sent to the couple yet.'}
+                  </p>
+                ) : result.kind === 'created' ? (
                   <p className="rsvp__thanks-text">
                     Your wishes have reached {content.coupleShortNames}. Your love and blessings mean so much to us.
                   </p>
@@ -167,8 +175,10 @@ export function RsvpSection() {
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.35 } }}
                 aria-describedby="rsvp-privacy"
               >
-                {devMockActive && (
-                  <p className="rsvp__dev-note">Development preview: entries are saved in this browser only until Supabase is connected.</p>
+                {wishesPreviewMode && (
+                  <p className="rsvp__dev-note" role="note">
+                    Development preview: entries are saved in this browser only until Supabase is connected.
+                  </p>
                 )}
 
                 <div className={`rsvp__field ${show('name') ? 'is-invalid' : ''}`}>

@@ -1,4 +1,4 @@
-import { devMockActive, isSupabaseConfigured } from './supabaseConfig';
+import { isSupabaseConfigured, wishesPreviewMode } from './supabaseConfig';
 
 /** One stored guest note, as the admin dashboard sees it. */
 export interface GuestWish {
@@ -20,12 +20,10 @@ export class WishError extends Error {
   }
 }
 
-/** Whether the form can be shown (backend configured, or the dev mock in development). */
-export const guestWishesAvailable = isSupabaseConfigured || devMockActive;
-
 /** Save a guest's note. One entry per mobile number: a repeat returns 'duplicate'. */
 export async function submitGuestWish(name: string, mobile: string, message: string): Promise<SubmitResult> {
-  if (import.meta.env.DEV && devMockActive) {
+  if (wishesPreviewMode) {
+    // Supabase not connected: browser-only preview storage (the form says so clearly)
     const { mockSubmit } = await import('./devMock');
     return mockSubmit(name, mobile, message);
   }

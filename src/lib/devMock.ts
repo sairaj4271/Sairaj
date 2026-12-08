@@ -1,7 +1,7 @@
 /**
- * DEVELOPMENT ONLY: an in-browser stand-in for Supabase so the form and admin dashboard
- * can be reviewed before the real project is connected. Only imported when
- * `devMockActive` is true, which is never the case in a production build.
+ * Browser-only stand-in used while Supabase is not connected (preview mode, see
+ * supabaseConfig.ts). Notes stay in this visitor's browser: they are NOT sent to the couple
+ * and are not permanent or cross-device. The admin dashboard reads them only in development.
  */
 import { normalizeMobile } from '@/utils/mobile';
 import type { GuestWish, SubmitResult } from './guestWishes';
@@ -20,7 +20,8 @@ function save(rows: GuestWish[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(rows));
   } catch {
-    /* storage unavailable: ignore in dev */
+    // storage blocked (private mode etc.): report it instead of pretending it was saved
+    throw new WishError('unavailable');
   }
 }
 
