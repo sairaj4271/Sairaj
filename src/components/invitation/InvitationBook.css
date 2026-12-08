@@ -94,6 +94,12 @@
   color: var(--color-wine);
 }
 
+/* the groom's name sits a touch lower (visual offset only: nothing else moves) */
+.book-page__name--groom {
+  position: relative;
+  top: calc(var(--book-w) * 0.02);
+}
+
 .book-page__amp {
   font-family: var(--font-heading);
   font-size: calc(var(--book-w) * 0.06);

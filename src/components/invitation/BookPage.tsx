@@ -41,7 +41,7 @@ export function BookPage({ revealed }: BookPageProps) {
           )}
           <motion.p variants={item} className="book-page__amp">&amp;</motion.p>
           {groom.name && (
-            <motion.p variants={item} className="book-page__name">
+            <motion.p variants={item} className="book-page__name book-page__name--groom">
               {groom.name}
             </motion.p>
           )}

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useViewport } from '@/hooks/useViewport';
 import { weddingData } from '@/data/weddingData';
@@ -10,6 +10,13 @@ import './InvitationBook.css';
 interface InvitationBookProps {
   /** Called whenever the book opens (true) or closes (false). */
   onToggle?: (open: boolean) => void;
+  /**
+   * Automatic presentation: when this becomes true the book opens by itself (once), using the
+   * same opening animation and tap lock as a manual tap. Ignored if the book is already open.
+   */
+  autoOpen?: boolean;
+  /** The guest pressed / touched / clicked the book (or used the keyboard on it). */
+  onUserInteract?: () => void;
 }
 
 const BOOK_RATIO = 1.4; // height / width
@@ -19,7 +26,7 @@ const OPEN_EASE = [0.65, 0, 0.35, 1] as const;
  * Wine-velvet 3D invitation book. Tap / click / Enter / Space opens the cover;
  * the open spread is re-centred and scaled down to fit narrow screens.
  */
-export function InvitationBook({ onToggle }: InvitationBookProps) {
+export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: InvitationBookProps) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const { width: vw, height: vh } = useViewport();
@@ -55,6 +62,15 @@ export function InvitationBook({ onToggle }: InvitationBookProps) {
     if (!open || (e.target as Element).closest('.book__cover')) toggle();
   };
 
+  // Automatic presentation: open once when asked, unless the guest already opened it.
+  // Goes through `toggle`, so it shares the lock: auto and manual turns can never overlap.
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (!autoOpen || autoOpened.current || open) return;
+    autoOpened.current = true;
+    toggle();
+  }, [autoOpen, open, toggle]);
+
   return (
     <div className="book-stage">
       <motion.div
@@ -64,6 +80,8 @@ export function InvitationBook({ onToggle }: InvitationBookProps) {
       >
         <motion.div
           onClick={onBookClick}
+          onPointerDownCapture={onUserInteract}
+          onKeyDownCapture={onUserInteract}
           className="book"
           style={{ '--book-w': `${bookW}px`, '--book-h': `${Math.round(bookW * BOOK_RATIO)}px` } as CSSProperties}
           initial={false}
