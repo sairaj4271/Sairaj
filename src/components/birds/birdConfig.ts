@@ -52,6 +52,8 @@ export const BIRD_MOMENTS = {
     ],
   },
   location: { id: 'location', birds: [primary(-1, [0.7, 0.4, 0.6])] },
+  /** Farewell: one graceful pass above the closing wishes. */
+  closing: { id: 'closing', birds: [{ ...primary(1, [0.7, 0.3, 0.5], 0.6), duration: 3.2 }] },
 } satisfies Record<string, BirdMoment>;
 
 /** Primary bird width (px) for a given viewport width. */

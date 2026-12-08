@@ -258,3 +258,10 @@
   color: var(--color-muted);
   text-wrap: balance;
 }
+
+/* phones: less empty space beneath the closed scroll (scroll size and animation unchanged) */
+@media (max-width: 640px) {
+  .std {
+    padding-bottom: var(--space-4);
+  }
+}

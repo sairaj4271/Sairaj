@@ -11,7 +11,7 @@ import { BirdFlight, topPaddingLane } from '@/components/birds/BirdFlight';
 import { BIRD_MOMENTS } from '@/components/birds/birdConfig';
 import './Location.css';
 
-const { reception } = weddingData;
+const { reception, ceremony } = weddingData;
 const venue = reception.venue;
 /** The confirmed link (weddingData GOOGLE_MAPS_URL via venue.mapUrl). */
 const mapsUrl = venueMapUrl(venue);
@@ -58,7 +58,7 @@ export function LocationSection() {
         <div className="loc__grid">
           <IllustratedWeddingMap href={mapsUrl} venueName={venue.name ?? 'Venue'} />
           <div className="loc__side">
-            <VenueDetailsCard reception={reception} />
+            <VenueDetailsCard reception={reception} ceremony={ceremony} />
             <LocationActionButtons href={mapsUrl} copyText={copyText} />
           </div>
         </div>

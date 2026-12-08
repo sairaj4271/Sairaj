@@ -267,3 +267,23 @@
   color: var(--fam-wine);
   text-wrap: balance;
 }
+
+/* Desktop only: slightly larger names and native place for comfortable reading in the
+   side-by-side cards (phone and tablet typography unchanged). */
+@media (min-width: 1024px) {
+  .fam-line__label {
+    font-size: 0.72rem;
+  }
+  .fam-line__names {
+    font-size: 1.1rem;
+  }
+  .fam-card__native {
+    font-size: 0.9rem;
+  }
+}
+/* the parents' line grows only where both cards still fit it on one line, keeping them symmetrical */
+@media (min-width: 1200px) {
+  .fam-line--prominent .fam-line__names {
+    font-size: 1.36rem;
+  }
+}

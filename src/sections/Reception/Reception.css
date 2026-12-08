@@ -17,6 +17,36 @@
   text-align: center;
 }
 
+/* ───────── Arrival light sweep (once, behind the content) ───────── */
+.rcp-sweep {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 920px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+}
+.rcp-sweep__band {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 240, 200, 0) 38%,
+    rgba(250, 226, 165, 0.55) 48%,
+    rgba(255, 246, 222, 0.75) 50%,
+    rgba(250, 226, 165, 0.55) 52%,
+    rgba(255, 240, 200, 0) 62%,
+    transparent 70%
+  );
+  will-change: transform, opacity;
+}
+
 /* ───────── Hero ───────── */
 .rcp-hero {
   position: relative;
@@ -304,19 +334,9 @@
 
 .rcp-details__grid {
   display: grid;
+  justify-items: center;
   gap: 18px;
   text-align: left;
-}
-
-@media (min-width: 640px) {
-  .rcp-details__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
-  .rcp-details__item + .rcp-details__item {
-    padding-left: 28px;
-    border-left: 1px solid rgba(212, 175, 112, 0.6);
-  }
 }
 
 .rcp-details__item {

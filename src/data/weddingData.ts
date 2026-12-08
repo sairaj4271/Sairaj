@@ -133,6 +133,14 @@ export const weddingData: WeddingData = {
     },
   },
 
+  // Closing section (approved wording). Names come from `couple`; dates are shown only in
+  // Save the Date, the Grand Reception and Location.
+  closing: {
+    title: 'With Love & Blessings',
+    tagline: 'Two hearts, one beautiful beginning.',
+    message: 'Your presence makes our celebration complete.',
+  },
+
   // DRAFT wording; please review / replace with your preferred text.
   invitationMessage:
     'With the divine blessings of Lord Ganesha and the love of our elders, we joyfully invite you and your family to grace the wedding of',
@@ -145,7 +153,9 @@ export const weddingData: WeddingData = {
   media: {
     heroImage: null, // set once a photo is supplied (src/assets/images)
     gallery: [],
-    backgroundMusic: null, // set once music is supplied (src/assets/audio)
+    // Playlist, played once in this order (files served unmodified from public/audio/).
+    // Starts when the guest opens the invitation book.
+    backgroundMusic: ['audio/Meghaallo_from_2m50_to_end.mp3', 'audio/Jaya_Mangalam_from_49_seconds_to_end.mp3'],
   },
 
   // "A Note for the Couple" (guest wishes form). Backend setup: supabase/README.md

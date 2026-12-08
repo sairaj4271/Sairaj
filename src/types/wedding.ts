@@ -52,7 +52,8 @@ export interface Contact {
 export interface Media {
   heroImage: string | null;
   gallery: string[];
-  backgroundMusic: string | null;
+  /** Background-music playlist, in play order; paths inside public/, e.g. "audio/song.mp3" */
+  backgroundMusic: string[];
 }
 
 /** "A Note for the Couple": guest name, mobile number and an optional message. */
@@ -154,6 +155,13 @@ export interface FamilyBlessings {
   compliments: FamilyLine | null;
 }
 
+/** Final closing section wording (names come from `couple`). */
+export interface Closing {
+  title: string;
+  tagline: string;
+  message: string;
+}
+
 export interface WeddingData {
   couple: Couple;
   /**
@@ -165,6 +173,7 @@ export interface WeddingData {
   reception: Reception;
   ourStory: OurStory;
   families: FamilyBlessings;
+  closing: Closing;
   invitationMessage: string | null;
   events: WeddingEvent[];
   contacts: Contact[];

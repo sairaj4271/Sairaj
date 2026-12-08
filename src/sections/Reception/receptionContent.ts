@@ -10,7 +10,6 @@ export const receptionText = {
   heroDate: `${d.day} ${d.month} ${d.year}`.toUpperCase(), // "11 FEBRUARY 2027"
   heroDayTime: `${d.weekday} | ${reception.timeLabel}`.toUpperCase(), // "THURSDAY | 6:00 PM ONWARDS"
   fullDate: `${d.weekday}, ${d.day} ${d.month} ${d.year}`, // "Thursday, 11 February 2027"
-  time: reception.timeLabel, // "6:00 PM onwards"
   venueLine: `${reception.venue.name}, ${reception.venue.address}`,
 };
 

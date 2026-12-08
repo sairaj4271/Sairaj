@@ -25,7 +25,7 @@ src/
 │   ├── variables.css        # design tokens (colours, fonts, spacing)
 │   └── globals.css          # reset, typography, layout helpers
 ├── components/
-│   ├── common/              # reusable UI (SectionPlaceholder for now)
+│   ├── common/              # reusable UI (emblem, dividers, corners, countdown)
 │   └── layout/              # header/nav/footer (later phases)
 ├── sections/                # page sections (index.ts lists the planned ones)
 ├── hooks/                   # custom hooks (later phases)

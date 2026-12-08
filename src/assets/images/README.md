@@ -1,6 +1,7 @@
-Place supplied photos here (hero, couple, gallery), then reference them in `src/data/weddingData.ts`.
+Site images, referenced from code and `src/data/weddingData.ts`.
 
-- `ganesh-reference.png`: the reference artwork that the SVG Ganesha emblem
-  (`src/components/common/GaneshEmblem.tsx`) is drawn from. It is not loaded by the site.
-
-No couple or gallery photos have been supplied yet.
+- `ganesh-logo.png`: the approved Ganesha artwork (emblem on the loader, book and sections).
+- `reception-stage-*.webp`: the Grand Reception stage at several widths.
+  `reception-stage-master.webp` is the full-size source those were made from; it is not
+  sent to guests, keep it for regenerating the sizes.
+- `story/`: the four Our Story photos (see `story/README.md`).

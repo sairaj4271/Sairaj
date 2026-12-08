@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { GaneshEmblem } from '@/components/common/GaneshEmblem';
 import { FloatingPetals } from '@/components/effects/FloatingPetals';
 import { Parakeet } from '@/components/birds/Parakeet';
@@ -56,8 +56,17 @@ function LoaderBird({ side }: { side: 'left' | 'right' }) {
   );
 }
 
+interface LoadingScreenProps {
+  /**
+   * The browser blocked music from starting on its own: keep the Ganesha screen up and invite
+   * the guest to tap. A tap anywhere calls `onBegin` (which starts the music within the tap).
+   */
+  awaitingTap?: boolean;
+  onBegin?: () => void;
+}
+
 /** Full-screen intro loader. Mount inside <AnimatePresence> so it can play its farewell. */
-export function LoadingScreen() {
+export function LoadingScreen({ awaitingTap = false, onBegin }: LoadingScreenProps) {
   const reduce = useReducedMotion();
 
   return (
@@ -70,6 +79,8 @@ export function LoadingScreen() {
       exit="leave"
       // stays mounted until the birds have left; its children fade individually
       variants={{ leave: { opacity: 1, transition: { duration: reduce ? 0.6 : 1.15 } } }}
+      onClick={awaitingTap ? onBegin : undefined}
+      style={awaitingTap ? { cursor: 'pointer' } : undefined}
     >
       <motion.div className="loading-screen__backdrop" variants={fade} aria-hidden="true" />
       {!reduce && (
@@ -139,6 +150,27 @@ export function LoadingScreen() {
         >
           A Beautiful Celebration Awaits
         </motion.p>
+        <AnimatePresence>
+          {awaitingTap && (
+            <motion.button
+              key="begin"
+              type="button"
+              className="loading-screen__begin"
+              autoFocus
+              onClick={(e) => {
+                e.stopPropagation();
+                onBegin?.();
+              }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } }}
+            >
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <path d="M5.5 3.5v9l7-4.5z" fill="currentColor" />
+              </svg>
+              Tap to Begin the Experience
+            </motion.button>
+          )}
+        </AnimatePresence>
       </motion.div>
     </motion.div>
   );

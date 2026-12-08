@@ -204,7 +204,54 @@
   color: var(--color-wine);
 }
 
+/* ───────── "Tap to Begin the Experience" (only when the browser needs a tap for sound) ───────── */
+/* absolutely placed under the label so the emblem and text never shift */
+.loading-screen__begin {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 22px);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border: 1px solid rgba(184, 134, 50, 0.85);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf6, #f8efdf);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-wine);
+  cursor: pointer;
+  animation: loader-begin-glow 2.8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.loading-screen__begin svg {
+  color: #b88632;
+}
+.loading-screen__begin:hover {
+  background: linear-gradient(180deg, #fffefa, #f7e9e7);
+}
+.loading-screen__begin:focus-visible {
+  outline: 2px solid var(--color-wine);
+  outline-offset: 3px;
+}
+@keyframes loader-begin-glow {
+  0%, 100% { box-shadow: 0 0 10px 1px rgba(232, 197, 110, 0.28), 0 8px 18px -12px rgba(110, 31, 47, 0.5); }
+  50% { box-shadow: 0 0 20px 5px rgba(232, 197, 110, 0.5), 0 8px 18px -12px rgba(110, 31, 47, 0.5); }
+}
+@media (max-width: 380px) {
+  .loading-screen__begin {
+    padding: 10px 16px;
+    letter-spacing: 0.1em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .loading-screen__begin { animation: none; box-shadow: 0 0 14px 3px rgba(232, 197, 110, 0.4); }
   .loading-screen__halo { animation: none; }
   .loading-screen__glint { animation: none; transform: translateX(60%); }
   .loader-bird__hover { animation: none; }

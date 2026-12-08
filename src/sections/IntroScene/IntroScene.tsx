@@ -4,6 +4,7 @@ import { InvitationBook } from '@/components/invitation/InvitationBook';
 import { DeliveryBird } from '@/components/birds/DeliveryBird';
 import { BirdFlight } from '@/components/birds/BirdFlight';
 import { BIRD_MOMENTS } from '@/components/birds/birdConfig';
+import { music } from '@/components/music/musicPlayer';
 import './IntroScene.css';
 
 interface IntroSceneProps {
@@ -34,7 +35,14 @@ export function IntroScene({ ready = true }: IntroSceneProps) {
     <section ref={sectionRef} id="intro" className="intro-scene" aria-label="Wedding invitation">
       <div className="intro-scene__glow" aria-hidden="true" />
       <FloatingPetals />
-      <InvitationBook onToggle={(open) => open && setBookOpened(true)} />
+      <InvitationBook
+        onToggle={(open) => {
+          if (!open) return;
+          setBookOpened(true);
+          // runs inside the guest's tap, so browsers allow the music to start
+          music.startFromInvitation();
+        }}
+      />
       <DeliveryBird play={ready} getTarget={bookRect} />
       <BirdFlight moment={BIRD_MOMENTS.bookReveal} triggerRef={sectionRef} getLane={laneAboveBook} enabled={bookOpened} />
     </section>

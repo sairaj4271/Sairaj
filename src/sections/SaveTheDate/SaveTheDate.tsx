@@ -80,7 +80,6 @@ function SaveTheDateCard() {
 export function SaveTheDate() {
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const seeYou = `See you on ${date.weekday}, ${date.day} ${date.month} ${date.year}`;
 
   return (
     <section ref={sectionRef} id="save-the-date" className="std" aria-labelledby="std-heading">
@@ -108,18 +107,20 @@ export function SaveTheDate() {
         <SaveTheDateCard />
       </GoldenScroll>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.p
-          key={revealed ? 'see-you' : 'hint'}
-          className="std__pill"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.45 }}
-          aria-live="polite"
-        >
-          {revealed ? seeYou : 'Drag the tassel down'}
-        </motion.p>
+      {/* hint until the scroll is opened; the revealed card itself carries the date */}
+      <AnimatePresence initial={false}>
+        {!revealed && (
+          <motion.p
+            key="hint"
+            className="std__pill"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.45 }}
+          >
+            Drag the tassel down
+          </motion.p>
+        )}
       </AnimatePresence>
 
       <AnimatePresence>

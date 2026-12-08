@@ -211,6 +211,7 @@
 }
 
 .loc-card__venue {
+  margin-top: 6px;
   font-family: var(--loc-playfair);
   font-size: clamp(1.4rem, 5vw, 1.75rem);
   font-weight: 700;
@@ -241,14 +242,26 @@
   letter-spacing: 0.32em;
   color: var(--loc-antique);
 }
+/* both events, side by side when the card is wide enough, stacked on phones */
+.loc-card__events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px 20px;
+  margin: 0;
+}
+.loc-card__ev dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+}
 .loc-card__date {
-  margin-top: 6px;
   font-family: var(--loc-playfair);
-  font-size: 1.3rem;
+  font-size: 1.12rem;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--loc-wine);
 }
-.loc-card__day,
 .loc-card__time {
   font-family: var(--loc-montserrat);
   font-size: 0.92rem;
