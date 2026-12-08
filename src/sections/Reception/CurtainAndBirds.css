@@ -1,0 +1,80 @@
+/* ───────── Golden silk curtain (SVG folds, see GoldenCurtain.tsx) ───────── */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.curtain__panel {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50.3%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(58, 30, 10, 0.28));
+}
+.curtain__panel--left { left: 0; }
+.curtain__panel--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* Slim gold curtain rod across the top */
+.curtain__rod {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.2%;
+  min-height: 6px;
+  z-index: 2;
+  background: linear-gradient(180deg, #f7e6b0, #d4af70 45%, #8a6424);
+  box-shadow: 0 2px 4px rgba(58, 30, 10, 0.35);
+}
+
+/* Gold tie-backs holding the gathered drapes */
+.curtain__tieback {
+  position: absolute;
+  top: 58.5%;
+  width: 6.4%;
+  height: 2.6%;
+  z-index: 3;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f4e3a8, #b88632 65%, #7a5a1e);
+  box-shadow: 0 2px 5px rgba(58, 30, 10, 0.45);
+}
+.curtain__tieback--left { left: -0.6%; }
+.curtain__tieback--right { right: -0.6%; }
+
+/* ───────── Parakeets ───────── */
+/* Anchored to the stage wrapper; spans the full viewport width (the section clips overflow). */
+.rcp-stage-wrap {
+  position: relative;
+}
+
+.parakeet-layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 0;
+  transform: translateX(-50%);
+  z-index: 60;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.parakeet-flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 6px rgba(40, 30, 10, 0.25));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parakeet-layer { display: none; }
+}

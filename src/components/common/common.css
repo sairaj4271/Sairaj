@@ -1,0 +1,121 @@
+/* Shared decorative primitives */
+.gold-corner {
+  position: absolute;
+  color: var(--color-gold);
+  pointer-events: none;
+}
+.gold-corner--tl { top: 10px; left: 10px; }
+.gold-corner--tr { top: 10px; right: 10px; }
+.gold-corner--bl { bottom: 10px; left: 10px; }
+.gold-corner--br { bottom: 10px; right: 10px; }
+
+.gold-text {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ───────── GoldFrame ───────── */
+.gold-frame {
+  position: relative;
+  padding: 8px;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.95), transparent 60%),
+    linear-gradient(160deg, #fffaf2 0%, var(--color-ivory) 55%, #f9e9e2 100%);
+  box-shadow: var(--shadow-soft), 0 0 0 4px rgba(201, 162, 74, 0.08);
+}
+
+.gold-frame__inner {
+  position: relative;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: calc(var(--radius-md) - 6px);
+  outline: 1px solid rgba(201, 162, 74, 0.25);
+  outline-offset: -6px;
+}
+
+/* ───────── OrnamentDivider ───────── */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(280px, 80%);
+  margin-inline: auto;
+  color: var(--color-gold);
+}
+
+.ornament-divider__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold));
+}
+.ornament-divider__line:last-child {
+  background: linear-gradient(90deg, var(--color-gold), transparent);
+}
+
+.ornament-divider__center {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-gold-deep);
+}
+
+/* ───────── TypewriterText ───────── */
+.typewriter__ghost {
+  visibility: hidden;
+}
+
+.typewriter__caret {
+  display: inline-block;
+  width: 0;
+  height: 0.85em;
+  margin-right: -2px;
+  border-right: 2px solid var(--color-gold);
+  vertical-align: -0.05em;
+  animation: caret-blink 0.8s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* ───────── ScrollIndicator ───────── */
+.scroll-indicator {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  color: var(--color-wine);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scroll-indicator__label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.scroll-indicator__mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 12px;
+}
+
+.scroll-indicator__wheel {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--color-gold);
+}

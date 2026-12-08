@@ -1,0 +1,211 @@
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+/* backdrop fades separately so the birds can fly away over the revealed page */
+.loading-screen__backdrop,
+.loading-screen__petals {
+  position: absolute;
+  inset: 0;
+}
+.loading-screen__backdrop {
+  background: var(--gradient-ivory-blush);
+}
+.loading-screen__petals {
+  pointer-events: none;
+}
+.loading-screen__halo-wrap,
+.loading-screen__fill {
+  position: absolute;
+  inset: 0;
+}
+.loading-screen__label-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* ───────── Champagne-gold dust ───────── */
+.loading-screen__dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: loader-fade-in 1.2s ease-out both;
+}
+.loading-screen__dust span {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cf 0%, #e6c77e 55%, rgba(212, 175, 112, 0) 100%);
+  opacity: 0;
+  animation-name: dust-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+@keyframes dust-drift {
+  0% { transform: translate(0, 12px); opacity: 0; }
+  30% { opacity: 0.75; }
+  70% { opacity: 0.55; }
+  100% { transform: translate(14px, -46px); opacity: 0; }
+}
+/* lighter on phones */
+@media (max-width: 640px) {
+  .loading-screen__dust span:nth-child(n + 11) { display: none; }
+}
+
+@keyframes loader-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ───────── Emblem, halo and ring (emblem artwork untouched) ───────── */
+.loading-screen__emblem {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 170px;
+}
+
+/* warm golden halo behind Ganesha: illuminated centre, smooth fading edges */
+.loading-screen__halo {
+  position: absolute;
+  inset: -38px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 226, 0.95) 0%,
+    rgba(246, 228, 178, 0.7) 24%,
+    rgba(232, 197, 110, 0.3) 46%,
+    rgba(232, 197, 110, 0.08) 60%,
+    rgba(232, 197, 110, 0) 72%
+  );
+  pointer-events: none;
+  animation:
+    loader-fade-in 0.9s ease-out both,
+    halo-breathe 4.2s 0.9s ease-in-out infinite;
+}
+@keyframes halo-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.82; }
+}
+
+/* ───────── Divine aura layers (behind the untouched Ganesh artwork) ───────── */
+/* thin temple arch: a touch wider than the ring, rising above it; stays clear of the parakeets */
+.aura-arch {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 186px;
+  height: 222px;
+  translate: -50% 0;
+  pointer-events: none;
+  opacity: 0.75;
+}
+.aura-arch svg,
+.aura-mandala svg,
+.aura-lotus svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* mandala inside the dotted ring, kept subtle so Ganesha stays the focus */
+.aura-mandala {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* small gold lotus beneath Ganesha, centred */
+.aura-lotus {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  width: 44px;
+  height: 18px;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.loading-screen__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed var(--color-gold);
+  opacity: 0.6;
+}
+
+/* ───────── Parakeets hovering beside the emblem ───────── */
+.loader-bird {
+  position: absolute;
+  top: 18%;
+  width: clamp(58px, 16vw, 108px);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 6px rgba(40, 30, 10, 0.2));
+}
+.loader-bird--left { right: calc(100% + 14px); }
+.loader-bird--right { left: calc(100% + 14px); }
+
+.loader-bird__hover {
+  animation: loader-bird-hover 1.6s ease-in-out infinite alternate;
+}
+@keyframes loader-bird-hover {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(4px); }
+}
+
+/* ───────── Divider with a slow golden reflection ───────── */
+.loading-screen__bar {
+  position: relative;
+  z-index: 1;
+  width: 140px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0.15), rgba(201, 162, 74, 0.45), rgba(201, 162, 74, 0.15));
+}
+
+.loading-screen__glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, #fff1c4 45%, var(--color-gold) 55%, transparent);
+  animation: loader-glint 2.6s 0.4s ease-in-out infinite;
+  transform: translateX(-110%);
+}
+@keyframes loader-glint {
+  0% { transform: translateX(-110%); }
+  60%, 100% { transform: translateX(240%); }
+}
+
+.loading-screen__label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  text-align: center;
+  padding-inline: var(--space-3);
+  color: var(--color-wine);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen__halo { animation: none; }
+  .loading-screen__glint { animation: none; transform: translateX(60%); }
+  .loader-bird__hover { animation: none; }
+}

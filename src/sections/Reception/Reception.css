@@ -1,0 +1,452 @@
+.rcp {
+  --rcp-wine: #6e1f2f;
+  --rcp-ivory: #fffaf2;
+  --rcp-blush: #f7e9e7;
+  --rcp-gold: #d4af70;
+  --rcp-antique: #b88632;
+  --rcp-playfair: 'Playfair Display', Georgia, serif;
+  --rcp-montserrat: 'Montserrat', system-ui, sans-serif;
+
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-3);
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 112, 0.16), transparent 55%),
+    linear-gradient(180deg, var(--rcp-blush) 0%, var(--rcp-ivory) 18%, var(--rcp-ivory) 75%, var(--rcp-blush) 100%);
+  text-align: center;
+}
+
+/* ───────── Hero ───────── */
+.rcp-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+  /* the gap below the heading doubles as the parakeets' flight lane during the curtain reveal */
+  margin: 0 auto clamp(64px, 8vw, 92px);
+}
+
+.rcp-hero__eyebrow {
+  margin-top: 10px;
+  font-family: var(--rcp-montserrat);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--rcp-antique);
+}
+
+.rcp-hero__title {
+  margin-top: 8px;
+  font-family: var(--rcp-playfair);
+  font-size: clamp(2.3rem, 9.5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rcp-wine);
+}
+
+.rcp-hero__rule {
+  position: relative;
+  display: block;
+  width: min(260px, 70%);
+  height: 1px;
+  margin: 16px auto 14px;
+  background: linear-gradient(90deg, transparent, var(--rcp-gold) 20%, var(--rcp-antique) 50%, var(--rcp-gold) 80%, transparent);
+}
+
+.rcp-hero__rule-gem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--rcp-gold);
+  box-shadow: 0 0 0 3px var(--rcp-ivory), 0 0 0 4px rgba(212, 175, 112, 0.6);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.rcp-hero__date {
+  font-family: var(--rcp-playfair);
+  font-size: clamp(1.35rem, 5.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--rcp-wine);
+}
+
+.rcp-hero__daytime {
+  margin-top: 6px;
+  font-family: var(--rcp-montserrat);
+  font-size: clamp(0.78rem, 3.4vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--rcp-antique);
+}
+
+.rcp-hero__venue {
+  margin-top: 18px;
+  font-family: var(--rcp-playfair);
+  font-size: clamp(1.2rem, 4.8vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--rcp-wine);
+}
+
+.rcp-hero__address {
+  max-width: 30ch;
+  margin-top: 4px;
+  font-family: var(--rcp-montserrat);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  text-wrap: balance;
+}
+
+/* ───────── Stage: the main visual ───────── */
+.rcp-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 980px);
+  margin: 0 auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -24px rgba(58, 15, 26, 0.6);
+}
+
+/* Double champagne-gold frame over the scene */
+.rcp-stage__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 2px solid var(--rcp-gold);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 6px rgba(255, 250, 242, 0.12), inset 0 0 0 7px rgba(212, 175, 112, 0.55);
+  pointer-events: none;
+}
+
+/* ───────── Animated stage scene ───────── */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--rcp-ivory);
+}
+
+/* The camera is held still: zooming would enlarge the photo past its pixels and blur it. */
+.scene__camera {
+  position: absolute;
+  inset: 0;
+}
+
+/* The photo is shown as-is: no darkening washes, vignettes or tinted glows on top. */
+.scene__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+.scene__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene__fx > span {
+  position: absolute;
+}
+
+/* Fairy bulbs: switch on in sequence, then twinkle */
+.scene-bulb {
+  width: 0.9%;
+  aspect-ratio: 1;
+  margin: -0.45% 0 0 -0.45%;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 6px 2px rgba(255, 212, 120, 0.9);
+  opacity: 0;
+}
+.rcp-stage.is-started .scene-bulb {
+  animation:
+    bulb-on 0.5s calc(1.4s + var(--d)) ease-out forwards,
+    bulb-twinkle 2.6s calc(2s + var(--d)) ease-in-out infinite;
+}
+@keyframes bulb-on {
+  to { opacity: 1; }
+}
+@keyframes bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* Bells swing from the canopy beam */
+.scene-bell {
+  width: 3%;
+  margin-left: -1.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: bell-swing 3.4s ease-in-out infinite;
+}
+.scene-bell__string {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(180deg, #b88632, #f4e3a8);
+}
+.scene-bell__svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgba(58, 30, 10, 0.45));
+}
+@keyframes bell-swing {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+/* Jasmine strands with marigold beads, swaying gently */
+.scene-strand {
+  width: 3px;
+  margin-left: -1.5px;
+  transform-origin: 50% 0;
+  background: repeating-linear-gradient(180deg, #f6ead2 0 3px, rgba(246, 234, 210, 0.4) 3px 4px, #d9822b 4px 6px, rgba(217, 130, 43, 0.3) 6px 7px);
+  border-radius: 2px;
+  opacity: 0.6;
+  filter: drop-shadow(0 1px 1px rgba(58, 30, 10, 0.35));
+  animation: strand-sway 4.6s ease-in-out infinite;
+}
+@keyframes strand-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+/* Lamp flames flicker */
+.scene-flame {
+  width: calc(1.1% * var(--s));
+  aspect-ratio: 1 / 2;
+  transform: translate(-50%, -100%);
+}
+.scene-flame__glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 520%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 200, 110, 0.7), rgba(255, 160, 60, 0.15) 45%, transparent 70%);
+  animation: flame-glow 1.7s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.scene-flame__core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 75%, #fffbe6 0%, #ffd36b 40%, #ff8a1f 75%, rgba(255, 90, 20, 0) 100%);
+  transform-origin: 50% 100%;
+  animation: flame-flicker 1.3s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: 1; }
+  25% { transform: scale(0.92, 1.12) skewX(3deg); opacity: 0.92; }
+  50% { transform: scale(1.05, 0.9) skewX(-2deg); opacity: 1; }
+  75% { transform: scale(0.95, 1.06) skewX(2deg); opacity: 0.9; }
+}
+@keyframes flame-glow {
+  0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* Drifting gold sparkles */
+.scene-sparkle {
+  border-radius: 50%;
+  background: #fff1c2;
+  box-shadow: 0 0 6px 1px rgba(255, 210, 120, 0.9);
+  opacity: 0;
+  animation: sparkle-drift 4s ease-in-out infinite;
+}
+@keyframes sparkle-drift {
+  0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+  40% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(0.6); }
+}
+
+/* Falling petals stay inside the stage frame */
+.rcp-stage .petals {
+  z-index: 2;
+}
+
+/* Pause everything while the stage is off-screen */
+.rcp-stage.is-paused .scene * {
+  animation-play-state: paused !important;
+}
+
+/* ───────── When / Where card (below the photo) ───────── */
+.rcp-details {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 760px);
+  margin: var(--space-5) auto 0;
+  padding: 22px clamp(16px, 4vw, 30px) 24px;
+  border: 1px solid rgba(212, 175, 112, 0.7);
+  border-radius: 16px;
+  outline: 1px solid rgba(212, 175, 112, 0.3);
+  outline-offset: 5px;
+  background: rgba(255, 250, 242, 0.94);
+  box-shadow: 0 18px 40px -28px rgba(110, 31, 47, 0.55);
+}
+
+.rcp-details__grid {
+  display: grid;
+  gap: 18px;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .rcp-details__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .rcp-details__item + .rcp-details__item {
+    padding-left: 28px;
+    border-left: 1px solid rgba(212, 175, 112, 0.6);
+  }
+}
+
+.rcp-details__item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.rcp-details__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--rcp-blush);
+  color: var(--rcp-wine);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 112, 0.6);
+}
+
+.rcp-details dt {
+  font-family: var(--rcp-montserrat);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--rcp-antique);
+}
+
+.rcp-details dd {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rcp-details__strong {
+  font-family: var(--rcp-playfair);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--rcp-wine);
+}
+
+.rcp-details__venue {
+  font-size: 1.2rem;
+}
+
+.rcp-details__sub {
+  font-family: var(--rcp-montserrat);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+.rcp-details .rcp__actions {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(212, 175, 112, 0.5);
+}
+
+/* ───────── Buttons ───────── */
+.rcp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rcp .rcp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: var(--rcp-montserrat);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-elegant), box-shadow 0.25s, background 0.25s, color 0.25s;
+}
+
+.rcp .rcp-button--solid {
+  border: 1px solid var(--rcp-gold);
+  background: linear-gradient(180deg, #7e2438, var(--rcp-wine));
+  color: #f7e6c4;
+  box-shadow: 0 10px 22px -12px rgba(110, 31, 47, 0.8);
+}
+
+.rcp .rcp-button--outline {
+  border: 1px solid var(--rcp-gold);
+  background: rgba(255, 250, 242, 0.9);
+  color: var(--rcp-wine);
+}
+
+.rcp .rcp-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -14px rgba(110, 31, 47, 0.75);
+}
+
+.rcp .rcp-button--outline:hover {
+  background: var(--rcp-blush);
+}
+
+@media (max-width: 480px) {
+  .rcp .rcp-button {
+    width: 100%;
+  }
+  .rcp-details {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rcp .rcp-button {
+    padding-inline: 12px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Show the fully lit stage, without movement */
+  .rcp-stage .scene * {
+    animation: none !important;
+  }
+  .rcp-stage .scene-bulb { opacity: 1; }
+  .rcp-stage .scene-sparkle { opacity: 0.6; }
+}

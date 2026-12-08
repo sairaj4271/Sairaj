@@ -1,0 +1,19 @@
+/* Spans wider than its parent; the surrounding section clips it, so there is no horizontal scroll. */
+.petal-shower {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  width: min(100vw, 760px);
+  height: calc(100% + 120px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  /* behind the parchment (z 1) and rods, so petals never cover Ganesh or the wedding details */
+  z-index: 0;
+  overflow: hidden;
+}
+
+.petal-shower__petal {
+  position: absolute;
+  filter: drop-shadow(0 2px 2px rgba(122, 31, 43, 0.15));
+  will-change: transform, opacity, top;
+}

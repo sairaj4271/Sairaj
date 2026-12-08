@@ -1,0 +1,26 @@
+.celebration-burst {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.burst-petal,
+.burst-confetti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+
+.burst-petal {
+  border-radius: 80% 0 80% 0;
+  box-shadow: inset -2px -2px 3px rgba(122, 31, 43, 0.15);
+}
+
+.burst-confetti {
+  border-radius: 1px;
+}

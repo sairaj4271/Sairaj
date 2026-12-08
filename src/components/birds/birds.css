@@ -1,0 +1,92 @@
+/* ───────── Rose-ringed parakeet (shared) ───────── */
+.parakeet-flight__bob {
+  animation: parakeet-bob 0.42s ease-in-out infinite alternate;
+}
+@keyframes parakeet-bob {
+  from { translate: 0 -2px; }
+  to { translate: 0 3px; }
+}
+
+.parakeet {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.parakeet__wing {
+  transform-box: view-box;
+  transform-origin: 108px 46px;
+  animation: parakeet-flap var(--flap, 0.2s) ease-in-out infinite alternate;
+}
+.parakeet__wing--far {
+  animation-delay: calc(var(--flap, 0.2s) * -0.15);
+}
+@keyframes parakeet-flap {
+  from { transform: rotate(-22deg) scaleY(1.05); }
+  to { transform: rotate(30deg) scaleY(0.5); }
+}
+
+
+.parakeet__card {
+  transform-box: view-box;
+  transform-origin: 160px 52px;
+  animation: parakeet-card-sway 0.9s ease-in-out infinite alternate;
+}
+@keyframes parakeet-card-sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* ───────── Flight layers ───────── */
+.bird-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bird-layer--fixed {
+  position: fixed;
+  z-index: 80;
+}
+
+.bird {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 6px rgba(40, 30, 10, 0.22));
+}
+
+.delivered-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #f7e6b0, #d4af70 50%, #a87a2c);
+  box-shadow: 0 4px 10px rgba(58, 30, 10, 0.3), inset 0 0 0 1px rgba(255, 250, 242, 0.6);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird-layer { display: none; }
+}
+
+/* Seam between two sections: a zero-height anchor whose layer straddles the boundary */
+.bird-seam {
+  position: relative;
+  height: 0;
+  z-index: 30;
+}
+.bird-seam__layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -200px;
+  height: 400px;
+  overflow: hidden;
+  pointer-events: none;
+}

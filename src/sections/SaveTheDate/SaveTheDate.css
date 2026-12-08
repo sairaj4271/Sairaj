@@ -1,0 +1,260 @@
+.std {
+  --std-wine: #6e1f2f;
+  --std-ivory: #fffaf2;
+  --std-blush: #f7e9e7;
+  --std-gold: #d4af70;
+  --std-gold-deep: #a9823f;
+  --std-playfair: 'Playfair Display', Georgia, serif;
+  --std-montserrat: 'Montserrat', system-ui, sans-serif;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-3);
+  overflow: hidden; /* clips the oversized watermark & confetti: no horizontal scroll */
+  text-align: center;
+  background: var(--paper-grain), linear-gradient(180deg, var(--color-blush) 0%, var(--std-ivory) 14%, var(--std-ivory) 70%, var(--std-blush) 100%);
+}
+
+/* Faint oversized script behind the heading */
+.std__watermark {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 24vw, 10rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--std-wine);
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+
+.std__header {
+  position: relative;
+  z-index: 1;
+}
+
+.std__eyebrow {
+  font-family: var(--std-montserrat);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--std-gold-deep);
+}
+
+.std__title {
+  margin-top: 6px;
+  font-family: var(--std-playfair);
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-weight: 600;
+  color: var(--std-wine);
+}
+
+/* Pills */
+.std__pill {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--space-3));
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px -6px rgba(110, 31, 47, 0.3);
+  font-family: var(--std-montserrat);
+  font-size: 0.8rem;
+  color: var(--std-wine);
+}
+
+.std__after {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* Countdown */
+.countdown {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(6px, 2vw, 12px);
+  white-space: nowrap;
+  color: var(--std-wine);
+}
+
+.countdown__unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.countdown__value {
+  font-family: var(--std-playfair);
+  font-size: clamp(1.25rem, 5.4vw, 1.6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__label {
+  font-family: var(--std-montserrat);
+  font-size: clamp(0.55rem, 2.2vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--std-gold-deep);
+}
+
+.countdown__sep {
+  color: var(--std-gold);
+  font-size: 1.1rem;
+}
+
+.countdown--done {
+  font-family: var(--std-playfair);
+  font-size: 1.3rem;
+  font-style: italic;
+}
+
+/* Add to calendar */
+.calendar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: 1px solid var(--std-gold);
+  border-radius: 999px;
+  background: var(--std-wine);
+  color: #f7e6c4;
+  font-family: var(--std-montserrat);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px -10px rgba(110, 31, 47, 0.7);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.calendar-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -10px rgba(110, 31, 47, 0.8);
+}
+
+/* ───────── Revealed card ───────── */
+.std-card {
+  position: relative;
+  padding: 12px;
+}
+
+.std-card .rose-corner {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(110, 31, 47, 0.2));
+}
+.std-card .rose-corner--tl { top: -6px; left: -6px; }
+.std-card .rose-corner--tr { top: -6px; right: -6px; }
+.std-card .rose-corner--bl { bottom: -6px; left: -6px; }
+.std-card .rose-corner--br { bottom: -6px; right: -6px; }
+
+.std-card__frame {
+  position: relative;
+  border: 1.5px solid var(--std-gold);
+  outline: 1px solid rgba(212, 175, 112, 0.55);
+  outline-offset: -7px;
+  border-radius: 4px;
+}
+
+.std-card__frame .gold-corner {
+  color: var(--std-gold);
+}
+
+.std-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 18px 28px;
+}
+
+.std-card__weekday {
+  margin-top: 8px;
+  font-family: var(--std-montserrat);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--std-gold-deep);
+}
+
+.std-card__day {
+  font-family: var(--std-playfair);
+  font-size: 4.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--std-wine);
+}
+
+.std-card__month {
+  font-family: var(--std-playfair);
+  font-size: 1.7rem;
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--std-wine);
+}
+
+.std-card__year {
+  margin-top: 2px;
+  font-family: var(--std-montserrat);
+  font-size: 0.8rem;
+  letter-spacing: 0.45em;
+  color: var(--color-muted);
+}
+
+.std-card__divider {
+  margin-block: 14px 10px;
+  color: var(--std-gold);
+}
+
+.std-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.std-card__details dt {
+  font-family: var(--std-montserrat);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--std-gold-deep);
+}
+
+.std-card__details dd {
+  margin-top: 2px;
+  font-family: var(--std-playfair);
+  font-size: 1.02rem;
+  color: var(--std-wine);
+}
+
+.std-card__venue {
+  display: block;
+  font-weight: 600;
+  font-size: 1.12rem;
+}
+
+.std-card__address {
+  display: block;
+  max-width: 24ch;
+  margin-inline: auto;
+  font-family: var(--std-montserrat);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+  text-wrap: balance;
+}

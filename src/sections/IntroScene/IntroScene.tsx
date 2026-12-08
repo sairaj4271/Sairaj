@@ -1,0 +1,42 @@
+import { useRef, useState } from 'react';
+import { FloatingPetals } from '@/components/effects/FloatingPetals';
+import { InvitationBook } from '@/components/invitation/InvitationBook';
+import { DeliveryBird } from '@/components/birds/DeliveryBird';
+import { BirdFlight } from '@/components/birds/BirdFlight';
+import { BIRD_MOMENTS } from '@/components/birds/birdConfig';
+import './IntroScene.css';
+
+interface IntroSceneProps {
+  /** True once the loading screen has finished (starts the delivery flight). */
+  ready?: boolean;
+}
+
+/**
+ * Opening scene: ivory/blush backdrop, drifting petals and the 3D invitation book.
+ * The storyteller parakeet delivers the invitation to the book, and flies past again when
+ * the book is opened. The book component itself is unchanged.
+ */
+export function IntroScene({ ready = true }: IntroSceneProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [bookOpened, setBookOpened] = useState(false);
+
+  const bookRect = () => sectionRef.current?.querySelector('.book')?.getBoundingClientRect() ?? null;
+  /** Free band above the book inside this section. */
+  const laneAboveBook = () => {
+    const sec = sectionRef.current?.getBoundingClientRect();
+    const book = bookRect();
+    if (!sec || !book) return null;
+    const height = book.top - sec.top - 12;
+    return height > 0 ? { top: 6, height } : null;
+  };
+
+  return (
+    <section ref={sectionRef} id="intro" className="intro-scene" aria-label="Wedding invitation">
+      <div className="intro-scene__glow" aria-hidden="true" />
+      <FloatingPetals />
+      <InvitationBook onToggle={(open) => open && setBookOpened(true)} />
+      <DeliveryBird play={ready} getTarget={bookRect} />
+      <BirdFlight moment={BIRD_MOMENTS.bookReveal} triggerRef={sectionRef} getLane={laneAboveBook} enabled={bookOpened} />
+    </section>
+  );
+}

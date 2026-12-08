@@ -1,0 +1,86 @@
+import { useCallback, useState, type CSSProperties } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useViewport } from '@/hooks/useViewport';
+import { weddingData } from '@/data/weddingData';
+import { BookCover, BookCoverInside } from './BookCover';
+import { BookPage } from './BookPage';
+import { TapHint } from './TapHint';
+import './InvitationBook.css';
+
+interface InvitationBookProps {
+  /** Called whenever the book opens (true) or closes (false). */
+  onToggle?: (open: boolean) => void;
+}
+
+const BOOK_RATIO = 1.4; // height / width
+const OPEN_EASE = [0.65, 0, 0.35, 1] as const;
+
+/**
+ * Wine-velvet 3D invitation book. Tap / click / Enter / Space opens the cover;
+ * the open spread is re-centred and scaled down to fit narrow screens.
+ */
+export function InvitationBook({ onToggle }: InvitationBookProps) {
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  const { width: vw, height: vh } = useViewport();
+
+  // One closed page width that fits both viewport width and height.
+  const bookW = Math.round(Math.min(vw * 0.78, 360, (vh * 0.68) / BOOK_RATIO));
+  // When open the spread is 2x wide; shrink it to fit the screen.
+  const openScale = Math.min(1, (vw * 0.88) / (bookW * 2));
+
+  // Notify the parent outside the state updater (updaters must stay pure).
+  const toggle = useCallback(() => {
+    const next = !open;
+    setOpen(next);
+    onToggle?.(next);
+  }, [open, onToggle]);
+
+  const duration = reduce ? 0 : 1.6;
+
+  return (
+    <div className="book-stage">
+      <motion.div
+        className="book-float"
+        animate={open || reduce ? { y: 0 } : { y: [0, -10, 0] }}
+        transition={open ? { duration: 0.6 } : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <motion.div
+          className="book"
+          style={{ '--book-w': `${bookW}px`, '--book-h': `${Math.round(bookW * BOOK_RATIO)}px` } as CSSProperties}
+          initial={false}
+          animate={{
+            // Shift by half a (scaled) page so the open spread is centred.
+            x: open ? `${openScale * 50}%` : '0%',
+            scale: open ? openScale : 1,
+            rotateX: open ? 0 : 10,
+            rotateY: open ? 0 : -14,
+          }}
+          transition={{ duration, ease: OPEN_EASE }}
+        >
+          <div className="book__back" aria-hidden="true" />
+          <div className="book__edges" aria-hidden="true" />
+          <BookPage revealed={open} />
+
+          <motion.button
+            type="button"
+            className="book__cover"
+            aria-label={open ? 'Close the invitation' : 'Open the invitation'}
+            aria-expanded={open}
+            onClick={toggle}
+            initial={false}
+            animate={{ rotateY: open ? -178 : 0 }}
+            transition={{ duration, ease: OPEN_EASE }}
+            whileHover={open || reduce ? undefined : { rotateY: -12 }}
+            whileTap={open || reduce ? undefined : { scale: 0.985 }}
+          >
+            <BookCover monogram={weddingData.couple.monogram} />
+            <BookCoverInside />
+          </motion.button>
+        </motion.div>
+      </motion.div>
+
+      <TapHint visible={!open} />
+    </div>
+  );
+}

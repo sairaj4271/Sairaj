@@ -1,0 +1,23 @@
+.intro-scene {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) var(--space-3);
+  overflow: hidden;
+  background: var(--gradient-ivory-blush);
+}
+
+/* Soft gold halo behind the book */
+.intro-scene__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(120vw, 900px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 210, 143, 0.35) 0%, rgba(246, 220, 214, 0.25) 40%, transparent 70%);
+  pointer-events: none;
+}

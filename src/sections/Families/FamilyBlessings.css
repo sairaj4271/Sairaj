@@ -1,0 +1,269 @@
+.fam {
+  --fam-wine: var(--brand-wine);
+  --fam-ivory: var(--brand-ivory);
+  --fam-gold: var(--brand-champagne);
+  --fam-antique: var(--brand-antique);
+  --fam-playfair: 'Playfair Display', Georgia, serif;
+  --fam-montserrat: 'Montserrat', system-ui, sans-serif;
+
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-3);
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 112, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--brand-blush) 0%, var(--fam-ivory) 16%, var(--fam-ivory) 84%, var(--brand-blush) 100%);
+  text-align: center;
+}
+
+/* ───────── Heading ───────── */
+.fam__header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+  margin: 0 auto var(--space-5);
+}
+
+.fam__eyebrow {
+  margin-top: 10px;
+  font-family: var(--fam-montserrat);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--fam-antique);
+}
+
+.fam__title {
+  margin-top: 10px;
+  font-family: var(--fam-playfair);
+  font-size: clamp(1.8rem, 6.4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--fam-wine);
+  text-wrap: balance;
+}
+
+.fam__divider-wrap {
+  width: 100%;
+}
+.fam__divider {
+  margin: 16px auto 0;
+  color: var(--fam-gold);
+}
+
+/* ───────── Two balanced family cards ───────── */
+.fam__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+@media (min-width: 820px) {
+  .fam__grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+    row-gap: 0;
+    align-items: stretch;
+  }
+}
+
+.fam-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 38px clamp(18px, 4vw, 34px) 30px;
+  border: 1px solid rgba(212, 175, 112, 0.75);
+  border-radius: 18px;
+  outline: 1px solid rgba(212, 175, 112, 0.3);
+  outline-offset: 5px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.92), transparent 65%),
+    var(--fam-ivory);
+  box-shadow: 0 20px 44px -30px rgba(110, 31, 47, 0.55);
+}
+.fam-card .gold-corner {
+  color: var(--fam-gold);
+}
+
+.fam-card__side {
+  font-family: var(--fam-montserrat);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--fam-antique);
+}
+
+.fam-card__family {
+  margin-top: 6px;
+  font-family: var(--fam-playfair);
+  font-size: clamp(1.25rem, 4.4vw, 1.5rem);
+  font-weight: 600;
+  color: var(--fam-wine);
+}
+
+.fam-card__member {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 2.4rem);
+  line-height: 1.2;
+  color: var(--fam-wine);
+}
+
+/* keeps both cards' rows aligned when only one side has a pet name */
+.fam-card__nickname--reserve {
+  visibility: hidden;
+}
+@media (max-width: 819px) {
+  .fam-card__nickname--reserve {
+    display: none; /* cards are stacked on phones; no need to reserve space */
+  }
+}
+
+.fam-card__nickname {
+  font-family: var(--font-heading);
+  font-size: clamp(0.92rem, 3.2vw, 1.05rem);
+  letter-spacing: 0.18em;
+  color: var(--fam-antique);
+}
+
+/* Relationship lines: identical heading style, spacing and alignment on both cards */
+.fam-line {
+  margin-top: 16px;
+}
+.fam-line + .fam-line {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(212, 175, 112, 0.6), transparent) 1;
+}
+.fam-line__label {
+  font-family: var(--fam-montserrat);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fam-gold);
+  filter: brightness(0.82); /* champagne gold, deep enough to read on ivory */
+}
+.fam-line__names {
+  margin-top: 4px;
+  font-family: var(--fam-playfair);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.fam-line__person {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Parents: prominent */
+.fam-line--prominent .fam-line__names {
+  font-size: clamp(1.12rem, 4vw, 1.3rem);
+  font-weight: 600;
+  color: var(--fam-wine);
+}
+
+.fam-card__divider {
+  margin: 18px auto 2px;
+  color: var(--fam-gold);
+}
+
+.fam-card__foot {
+  margin-top: auto;
+  width: 100%;
+}
+
+.fam-card__native {
+  padding-top: 4px;
+  font-family: var(--fam-montserrat);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+/* ───────── Shared family message ───────── */
+.fam-message {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: var(--space-5) auto 0;
+  padding: clamp(30px, 6vw, 46px) clamp(22px, 7vw, 70px);
+  border: 1px solid rgba(184, 134, 50, 0.55);
+  border-radius: 20px;
+  outline: 1px solid rgba(184, 134, 50, 0.22);
+  outline-offset: 6px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(244, 222, 160, 0.22), transparent 70%),
+    linear-gradient(180deg, #fffdf8 0%, var(--fam-ivory) 55%, var(--brand-cream) 100%);
+  box-shadow: 0 22px 48px -32px rgba(110, 31, 47, 0.5);
+  overflow: hidden;
+}
+
+/* small corner sprays sit inside the frame, behind the words */
+.fam-message .fam-message__spray {
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  .fam-message .fam-message__spray {
+    width: 64px;
+    height: 64px;
+    opacity: 0.6;
+  }
+}
+
+.fam-message__ornament {
+  color: var(--fam-antique);
+}
+
+.fam-message__text {
+  position: relative;
+  z-index: 1;
+  margin: 18px auto;
+  max-width: 34em;
+}
+.fam-message__text p {
+  font-family: var(--font-body); /* Cormorant Garamond */
+  font-size: clamp(1.25rem, 4.2vw, 1.6rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--fam-wine);
+  text-wrap: balance;
+}
+
+/* ───────── With best compliments ───────── */
+.fam-compliments {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: var(--space-5) auto 0;
+  padding: 22px 24px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(212, 175, 112, 0.9), transparent) 1;
+}
+.fam-compliments__label {
+  font-family: var(--fam-montserrat);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--fam-antique);
+}
+.fam-compliments__name {
+  margin-top: 8px;
+  font-family: var(--fam-playfair);
+  font-size: clamp(1rem, 3.8vw, 1.15rem);
+  color: var(--fam-wine);
+  text-wrap: balance;
+}

@@ -1,0 +1,20 @@
+.floral-spray {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 3px rgba(110, 31, 47, 0.08));
+}
+.floral-spray--tl { top: 0; left: 0; }
+.floral-spray--tr { top: 0; right: 0; }
+.floral-spray--bl { bottom: 0; left: 0; }
+.floral-spray--br { bottom: 0; right: 0; }
+
+/* smaller on phones so it never reaches the content column */
+@media (max-width: 640px) {
+  .floral-spray {
+    width: 96px;
+    height: 96px;
+    opacity: 0.75;
+  }
+}

@@ -1,0 +1,71 @@
+/* Design tokens: Indian wedding palette (wine velvet, gold, ivory, blush) */
+:root {
+  --color-maroon: #7a1f2b;
+  --color-maroon-deep: #4a0f18;
+  --color-wine: #5e1026;
+  --color-wine-light: #8c2441;
+  --color-wine-deep: #2e0612;
+  --color-gold: #c9a24a;
+  --color-gold-light: #e8d28f;
+  --color-gold-deep: #9a7428;
+  --color-ivory: #fbf6ec;
+  --color-sandal: #f1e4c8;
+  --color-blush: #f6dcd6;
+  --color-blush-deep: #e9b9b0;
+  --color-rose: #d98c8c;
+  --color-ink: #2b1a14;
+  --color-muted: #7b6658;
+
+  --color-bg: var(--color-ivory);
+  --color-surface: #ffffff;
+  --color-text: var(--color-ink);
+  --color-accent: var(--color-maroon);
+  --color-highlight: var(--color-gold);
+
+  --gradient-gold: linear-gradient(135deg, #9a7428 0%, #e8d28f 30%, #c9a24a 50%, #f4e3a8 70%, #9a7428 100%);
+  --gradient-ivory-blush: radial-gradient(ellipse at 50% 30%, #fffaf2 0%, var(--color-ivory) 45%, var(--color-blush) 100%);
+
+  --font-display: 'Great Vibes', cursive;
+  --font-heading: 'Marcellus', serif;
+  --font-body: 'Cormorant Garamond', Georgia, serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 28px;
+
+  --shadow-soft: 0 10px 30px rgba(74, 15, 24, 0.12);
+  --shadow-book: 0 30px 60px -10px rgba(46, 6, 18, 0.45), 0 12px 24px -8px rgba(46, 6, 18, 0.35);
+  --border-gold: 1px solid var(--color-gold);
+
+  --container-max: 1100px;
+  --ease-elegant: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ───────── Royal identity tokens (shared by all sections) ───────── */
+:root {
+  --brand-ivory: #fffaf2;
+  --brand-cream: #f8efdf;
+  --brand-champagne: #d4af70;
+  --brand-antique: #b88632;
+  --brand-wine: #6e1f2f;
+  --brand-blush: #f7e9e7;
+  --brand-dusty-rose: #d9a3a6;
+  --brand-sage: #9fb08a;
+  --brand-emerald: #3f9a3c;
+
+  /* very subtle warm paper grain, layered under section backgrounds */
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.25  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  /* motion timing */
+  --motion-fast: 0.3s;
+  --motion-base: 0.8s;
+  --motion-slow: 1.4s;
+}

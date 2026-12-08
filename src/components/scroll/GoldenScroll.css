@@ -1,0 +1,185 @@
+/* ───────── Golden scroll ───────── */
+.golden-scroll {
+  --rod-gold: linear-gradient(180deg, #6e4e1a 0%, #f7e6b0 26%, #e2c27f 42%, #d4af70 55%, #a8822f 78%, #5e4214 100%);
+  --cap-gold: radial-gradient(circle at 35% 30%, #fff5d0 0%, #e8cd8c 35%, #b8913f 70%, #6e4e1a 100%);
+  position: relative;
+  width: min(330px, calc(100vw - 72px));
+  margin-inline: auto;
+}
+
+/* Rods */
+.scroll-rod {
+  position: relative;
+  z-index: 2;
+  height: 18px;
+  width: calc(100% + 36px);
+  margin-left: -18px;
+}
+
+.scroll-rod--rolled {
+  height: 26px;
+}
+
+.scroll-rod__bar {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 6px;
+  background: var(--rod-gold);
+  box-shadow: 0 5px 10px -2px rgba(74, 40, 10, 0.45);
+}
+
+/* Engraved rings near each end of the bar */
+.scroll-rod__bar::before,
+.scroll-rod__bar::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #5e4214, #e8cd8c 45%, #5e4214);
+}
+.scroll-rod__bar::before { left: 8px; }
+.scroll-rod__bar::after { right: 8px; }
+
+.scroll-rod__cap {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--cap-gold);
+  box-shadow: 0 3px 6px rgba(74, 40, 10, 0.4), inset 0 -2px 3px rgba(74, 40, 10, 0.35);
+}
+.scroll-rod__cap--left { left: 0; }
+.scroll-rod__cap--right { right: 0; }
+
+/* Finial knob on each cap */
+.scroll-rod__cap::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 7px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cap-gold);
+}
+.scroll-rod__cap--left::after { left: -5px; }
+.scroll-rod__cap--right::after { right: -5px; }
+
+/* Rolled parchment around the lower rod */
+.scroll-rod__paper {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  right: 20px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #d9c7a2 0%, #fffaf2 35%, #f3e6cb 65%, #c8b28a 100%);
+  box-shadow: 0 4px 8px -2px rgba(74, 40, 10, 0.35);
+}
+.scroll-rod--rolled .scroll-rod__bar {
+  left: 14px;
+  right: 14px;
+  height: 8px;
+  margin-top: -4px;
+  opacity: 0.9;
+}
+
+/* Parchment that unrolls between the rods */
+.golden-scroll__paper {
+  position: relative;
+  z-index: 1;
+  margin: -6px 4px -10px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
+    linear-gradient(180deg, #fffaf2 0%, #fbf1e3 60%, #f7e9e7 100%);
+  box-shadow:
+    inset 0 10px 12px -10px rgba(74, 40, 10, 0.4),
+    inset 0 -10px 12px -10px rgba(74, 40, 10, 0.4),
+    0 10px 24px -12px rgba(110, 31, 47, 0.35);
+}
+
+/* Paper texture */
+.golden-scroll__paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.25  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.golden-scroll__content {
+  position: relative;
+  padding: 16px 12px;
+}
+
+/* Lower rod + tassel */
+.golden-scroll__bottom {
+  position: relative;
+  z-index: 3;
+  padding-bottom: 104px;
+}
+
+.golden-scroll__tassel {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 56px;
+  height: 104px;
+  margin-left: -28px;
+  display: flex;
+  justify-content: center;
+  transform-origin: 50% 0;
+  touch-action: none; /* only the tassel captures the drag */
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.golden-scroll__tassel:active {
+  cursor: grabbing;
+}
+
+.golden-scroll.is-revealed .golden-scroll__tassel {
+  cursor: default;
+}
+
+.golden-scroll__tassel:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.golden-scroll__tassel svg {
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 4px 4px rgba(46, 6, 18, 0.3));
+}
+
+.golden-scroll__tassel svg.is-idle {
+  animation: tassel-sway 2.6s ease-in-out infinite;
+}
+
+@keyframes tassel-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* Hand hint beside the tassel */
+.hand-hint {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  margin-left: 12px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(46, 6, 18, 0.25));
+}

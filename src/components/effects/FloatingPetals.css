@@ -1,0 +1,14 @@
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.petal {
+  position: absolute;
+  top: 0;
+  filter: drop-shadow(0 2px 2px rgba(122, 31, 43, 0.15));
+  will-change: transform, opacity;
+}

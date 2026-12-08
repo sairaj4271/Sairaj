@@ -1,0 +1,335 @@
+.loc {
+  --loc-wine: #6e1f2f;
+  --loc-ivory: #fffaf2;
+  --loc-blush: #f7e9e7;
+  --loc-gold: #d4af70;
+  --loc-antique: #b88632;
+  --loc-playfair: 'Playfair Display', Georgia, serif;
+  --loc-montserrat: 'Montserrat', system-ui, sans-serif;
+
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-3);
+  background: var(--paper-grain), linear-gradient(180deg, var(--loc-blush) 0%, var(--loc-ivory) 16%, var(--loc-ivory) 84%, var(--loc-blush) 100%);
+  text-align: center;
+}
+
+.loc__rose {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.loc .rose-corner--tl { top: 8px; left: 8px; }
+.loc .rose-corner--br { bottom: 8px; right: 8px; }
+
+/* ───────── Heading ───────── */
+.loc__header {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0 auto var(--space-5);
+}
+
+.loc__eyebrow {
+  font-family: var(--loc-montserrat);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--loc-antique);
+}
+
+.loc__title {
+  margin-top: 10px;
+  font-family: var(--loc-playfair);
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--loc-wine);
+}
+
+.loc__divider {
+  margin: 16px auto 14px;
+  color: var(--loc-gold);
+}
+
+.loc__intro {
+  font-family: var(--loc-playfair);
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+/* ───────── Layout ───────── */
+.loc__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1060px;
+  margin: 0 auto;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .loc__grid {
+    grid-template-columns: 1.45fr 1fr;
+    gap: var(--space-5);
+  }
+}
+
+.loc__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ───────── Illustrated map ───────── */
+.loc-map {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--loc-ivory);
+  box-shadow: 0 24px 48px -26px rgba(110, 31, 47, 0.5), 0 0 0 1px rgba(212, 175, 112, 0.5);
+  transition: translate 0.35s var(--ease-elegant), box-shadow 0.35s;
+}
+/* translate (not transform) so it combines with the entrance animation */
+.loc-map:hover {
+  translate: 0 -3px;
+  box-shadow: 0 30px 56px -26px rgba(110, 31, 47, 0.6), 0 0 0 1px rgba(212, 175, 112, 0.8);
+}
+
+.loc-map__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* clicks go to the full-card link underneath */
+}
+
+/* Full-card link (sits under the art; the art is click-through) */
+.loc-map__link {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.loc-map__link:focus-visible {
+  outline: 3px solid var(--loc-gold);
+  outline-offset: -6px;
+}
+.loc-map .loc-map__art { z-index: 1; }
+
+.loc-map__chip {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 2; /* above the artwork; pointer-events: none keeps the whole card clickable */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--loc-gold);
+  background: rgba(255, 250, 242, 0.95);
+  font-family: var(--loc-montserrat);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--loc-wine);
+  pointer-events: none;
+}
+
+/* Destination pin (its own link, above the art) */
+.loc-pin {
+  position: absolute;
+  z-index: 3;
+  width: clamp(34px, 6.5%, 46px);
+  aspect-ratio: 40 / 52;
+  translate: -50% -100%; /* tip of the pin sits on the venue */
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.2s var(--ease-elegant);
+}
+/* generous invisible touch target */
+.loc-pin::before {
+  content: '';
+  position: absolute;
+  inset: -14px -16px -8px;
+}
+.loc-pin:hover {
+  scale: 1.1;
+}
+.loc-pin:active {
+  scale: 0.94;
+}
+.loc-pin:focus-visible {
+  outline: 2px solid var(--loc-wine);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.loc-pin__icon {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 5px rgba(58, 15, 26, 0.35));
+}
+
+.loc-pin__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 260%;
+  aspect-ratio: 1 / 0.45;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(232, 197, 110, 0.55), rgba(232, 197, 110, 0) 70%);
+  pointer-events: none;
+}
+
+/* ───────── Venue card ───────── */
+.loc-card {
+  position: relative;
+  padding: 34px 26px 30px;
+  border: 1px solid rgba(212, 175, 112, 0.75);
+  border-radius: 16px;
+  outline: 1px solid rgba(212, 175, 112, 0.3);
+  outline-offset: 5px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
+    var(--loc-ivory);
+  box-shadow: 0 18px 40px -28px rgba(110, 31, 47, 0.55);
+}
+.loc-card .gold-corner {
+  color: var(--loc-gold);
+}
+
+.loc-card__venue {
+  font-family: var(--loc-playfair);
+  font-size: clamp(1.4rem, 5vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--loc-wine);
+}
+
+.loc-card__address {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--loc-montserrat);
+  font-size: 0.92rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.loc-card__divider {
+  margin: 16px auto;
+  color: var(--loc-gold);
+}
+
+.loc-card__event {
+  font-family: var(--loc-montserrat);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: var(--loc-antique);
+}
+.loc-card__date {
+  margin-top: 6px;
+  font-family: var(--loc-playfair);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--loc-wine);
+}
+.loc-card__day,
+.loc-card__time {
+  font-family: var(--loc-montserrat);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+/* ───────── Buttons + toast ───────── */
+.loc-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.loc-btn {
+  flex: 1 1 180px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--loc-gold);
+  border-radius: 999px;
+  font-family: var(--loc-montserrat);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--loc-wine);
+  background: var(--loc-ivory);
+  box-shadow: 0 10px 22px -14px rgba(110, 31, 47, 0.6);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-elegant), box-shadow 0.25s, background 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.loc-btn--primary {
+  background: linear-gradient(180deg, #fffdf8, #f6e8cf);
+}
+.loc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -14px rgba(110, 31, 47, 0.7);
+  background: var(--loc-blush);
+}
+.loc-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+.loc-btn:focus-visible {
+  outline: 2px solid var(--loc-wine);
+  outline-offset: 3px;
+}
+
+.loc-toast-slot {
+  min-height: 2.4rem;
+  margin-top: 12px;
+}
+.loc-toast {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 112, 0.7);
+  background: var(--loc-ivory);
+  font-family: var(--loc-montserrat);
+  font-size: 0.8rem;
+  color: var(--loc-wine);
+  box-shadow: 0 8px 18px -12px rgba(110, 31, 47, 0.5);
+}
+.loc-toast.is-error {
+  border-color: rgba(110, 31, 47, 0.4);
+}
+
+@media (max-width: 480px) {
+  .loc-btn {
+    flex-basis: 100%;
+    letter-spacing: 0.12em;
+  }
+  .loc-map__chip {
+    right: 14px;
+    bottom: 12px;
+    font-size: 0.6rem;
+  }
+}
