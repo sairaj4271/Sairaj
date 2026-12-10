@@ -5,6 +5,14 @@
  * turns false the moment the guest takes over.
  */
 
+/**
+ * Pace of the opening only (Krishna & Radha's blessing, the book's cover, page turn and the
+ * hand-off to the website): 1.3x the original. Never applied to the website tour.
+ */
+export const OPENING_SPEED = 1.3;
+/** A duration in ms or s at the opening's pace. */
+export const opening = (d: number) => d / OPENING_SPEED;
+
 /** Overall pace. 1 = the original timing; 1.25 = 25% faster (all waits and glides shortened by 20%). */
 export const TOUR_SPEED = 1.25;
 const pace = (ms: number) => Math.round(ms / TOUR_SPEED);
@@ -110,14 +118,17 @@ async function waitWhileBusy(el: HTMLElement, alive: Alive) {
   return alive();
 }
 
-/** Reads one page: pause to read, glide down a screen at a time if it is long, repeat. */
-export async function presentPage(scroller: HTMLElement, alive: Alive): Promise<boolean> {
+/**
+ * Reads one page of the opening book: pause to read, glide down a screen at a time if it is
+ * long, repeat. `speed` shortens the reading pauses (the opening uses OPENING_SPEED).
+ */
+export async function presentPage(scroller: HTMLElement, alive: Alive, speed = 1): Promise<boolean> {
   const total = words(scroller.innerText || '');
   const steps = Math.max(
     1,
     1 + Math.ceil(Math.max(0, scroller.scrollHeight - scroller.clientHeight) / (scroller.clientHeight * TOUR.stepOfPage)),
   );
-  const perStep = readMs(total / steps);
+  const perStep = readMs(total / steps) / speed;
 
   if (!(await waitWhileBusy(scroller, alive))) return false;
   if (!(await wait(perStep, alive))) return false;

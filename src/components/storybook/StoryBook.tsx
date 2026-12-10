@@ -25,7 +25,7 @@ import { BookCoverArt, BookEndpaper } from './BookCoverArt';
 import { DivineEffects } from './DivineEffects';
 import { StoryBookContext, type BookPhase } from './context';
 import { computeLayout, curFor, faceOf, leafCount, pagesAt, type BookLayout, type FaceContent } from './layout';
-import { presentPage, TOUR, wait } from './tour';
+import { opening, OPENING_SPEED, presentPage, TOUR, wait } from './tour';
 import './StoryBook.css';
 
 export interface StoryPage {
@@ -48,14 +48,21 @@ interface StoryBookProps {
   onFinish?: () => void;
 }
 
-/** Seconds for one page turn, the cover opening, and the book settling flat before it opens. */
-const TURN_S = 1.15;
-const COVER_S = 1.7;
-const SETTLE_S = 0.95;
+/**
+ * Seconds for one page turn, the cover opening, and the book settling flat before it opens.
+ * All at the opening's pace (1.3x): 1.15 → 0.88 s, 1.7 → 1.31 s, 0.95 → 0.73 s.
+ */
+const TURN_S = opening(1.15);
+const COVER_S = opening(1.7);
+const SETTLE_S = opening(0.95);
 /** The closed book waits this long for the guest before opening itself (once per visit). */
 const OPEN_DELAY_MS = 3000;
-/** Golden light from the spine plays for this long before reading begins. */
-const REVEAL_MS = 2600;
+/** Golden light from the spine plays for this long before reading begins (2600 → 2000 ms). */
+const REVEAL_MS = opening(2600);
+/** The open button fades before the book settles (320 → 246 ms). */
+const PRE_SETTLE_MS = opening(320);
+/** Pause after a page turn before reading the next page (300 → 231 ms). */
+const AFTER_TURN_MS = opening(300);
 const TURN_EASE = [0.42, 0.06, 0.28, 1] as const;
 const SETTLE_EASE = [0.33, 0, 0.2, 1] as const;
 /** The closed book rests at an angle, showing its fore-edge and lower edge. */
@@ -341,7 +348,7 @@ export function StoryBook({ ready, pages, mounted, onFinish }: StoryBookProps) {
     // inside the guest's tap when opened by hand, so browsers allow the music to start
     music.startFromInvitation();
     const r = reduceRef.current;
-    await wait(r ? 0 : 320, () => true);
+    await wait(r ? 0 : PRE_SETTLE_MS, () => true);
     const t = { duration: r ? 0 : SETTLE_S, ease: SETTLE_EASE };
     const lay = layoutRef.current;
     await Promise.all([
@@ -374,13 +381,13 @@ export function StoryBook({ ready, pages, mounted, onFinish }: StoryBookProps) {
     const my = ++tokenRef.current;
     const alive = () => tokenRef.current === my && modeRef.current === 'auto';
     void (async () => {
-      if (!(await wait(TOUR.firstPageExtraMs, alive))) return;
+      if (!(await wait(opening(TOUR.firstPageExtraMs), alive))) return;
       while (alive()) {
         const book = areaRef.current;
         const scrollers = Array.from(book?.querySelectorAll<HTMLElement>('.sb-scroll[data-shown]') ?? []).sort(
           (a, b) => (a.dataset.side === 'back' ? 0 : 1) - (b.dataset.side === 'back' ? 0 : 1), // left page first
         );
-        for (const sc of scrollers) if (!(await presentPage(sc, alive))) return;
+        for (const sc of scrollers) if (!(await presentPage(sc, alive, OPENING_SPEED))) return;
         if (!alive()) return;
         if (curRef.current >= leafCountRef.current - 1) {
           modeRef.current = 'done';
@@ -389,7 +396,7 @@ export function StoryBook({ ready, pages, mounted, onFinish }: StoryBookProps) {
           return;
         }
         if (!(await turn(1))) return;
-        if (!(await wait(300, alive))) return;
+        if (!(await wait(AFTER_TURN_MS, alive))) return;
       }
     })();
     return () => {

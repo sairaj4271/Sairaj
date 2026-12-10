@@ -4,6 +4,7 @@ import { GoldCorner } from '@/components/common/GoldCorner';
 import videoMp4 from '@/assets/video/radha-krishna.mp4';
 import poster from '@/assets/video/radha-krishna-poster.webp';
 import { useStoryBook } from './context';
+import { OPENING_SPEED } from './tour';
 
 /** For reduced motion: a still from the moment of blessing (Krishna's raised hand, Radha's namaste). */
 const BLESSING_STILL_S = 7.2;
@@ -38,6 +39,10 @@ export function DivinePage({ page }: { page: number }) {
       return;
     }
     v.currentTime = 0;
+    // Krishna and Radha's movement at the opening's pace (1.3x). The clip is silent, so only
+    // its timing changes: every frame (and so their approved appearance) is exactly the same.
+    v.defaultPlaybackRate = OPENING_SPEED;
+    v.playbackRate = OPENING_SPEED;
     v.play().then(
       () => setPlaying(true),
       () => setPlaying(false), // e.g. data saver: the still frame is shown instead

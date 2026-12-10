@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
+import { opening } from './tour';
 import { useReducedMotion } from 'framer-motion';
 
 /** Small seeded PRNG: the same natural-looking scatter on every render. */
@@ -58,8 +59,9 @@ function makePetals(count: number, seed: number, burst: boolean): Petal[] {
     tone: r(),
     left: burst ? 20 + r() * 60 : r() * 100,
     size: 9 + r() * 13,
-    fall: burst ? 3.6 + r() * 3.4 : 11 + r() * 9,
-    delay: burst ? r() * 1.6 : -r() * 18,
+    // the burst belongs to the reveal and keeps pace with it (1.3x); the gentle drift does not
+    fall: burst ? opening(3.6 + r() * 3.4) : 11 + r() * 9,
+    delay: burst ? opening(r() * 1.6) : -r() * 18,
     sway: (12 + r() * 36) * (r() > 0.5 ? 1 : -1),
     swayDur: 1.6 + r() * 2.2,
     spin: (180 + r() * 540) * (r() > 0.5 ? 1 : -1),
@@ -115,8 +117,8 @@ export function DivineEffects({ active }: { active: boolean }) {
       dx: (r() - 0.3) * 160,
       dy: -40 - r() * 120,
       size: 2 + r() * 3,
-      delay: 0.2 + r() * 1.8,
-      dur: 1.8 + r() * 1.6,
+      delay: opening(0.2 + r() * 1.8),
+      dur: opening(1.8 + r() * 1.6),
     }));
   }, [small]);
 

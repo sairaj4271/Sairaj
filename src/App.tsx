@@ -14,6 +14,7 @@ import { MusicToggle, useMusicStatus } from '@/components/music/MusicToggle';
 import { music } from '@/components/music/musicPlayer';
 import { usePageReady } from '@/hooks/usePageReady';
 import { useSiteTour } from '@/hooks/useSiteTour';
+import { opening } from '@/components/storybook/tour';
 import '@/components/common/common.css';
 
 /** Sections below the couple introduction, in page order (mounted progressively). */
@@ -91,7 +92,7 @@ const SiteContent = memo(function SiteContent({ ready }: { ready: boolean }) {
           <motion.div
             key="opening"
             className="opening"
-            exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.9, ease: [0.4, 0, 0.2, 1] } }}
+            exit={{ opacity: 0, scale: 1.04, transition: { duration: opening(0.9), ease: [0.4, 0, 0.2, 1] } }}
           >
             <IntroScene ready={ready} onFinish={finishBook} />
           </motion.div>
