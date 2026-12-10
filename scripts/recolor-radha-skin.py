@@ -1,4 +1,5 @@
-"""Radha skin-tone correction ONLY: her pale-blue skin -> natural fair / light ivory.
+"""Radha skin-tone correction ONLY: her pale-blue skin -> natural warm, medium-fair Indian
+complexion (peach / golden undertones), gentle rose lips and a lightly sharpened face.
 
 Starts from the ORIGINAL frames (her original dress). Krishna is guaranteed untouched: every
 pixel left of the gap between his arm and Radha's arm (found per frame) is copied unchanged.
@@ -10,10 +11,15 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-# fair skin ramp: deep shadow -> mid tone -> highlight (warm, light ivory; never pure white)
-SHADOW = np.array([150, 100, 82], np.float32) / 255
-MID = np.array([226, 182, 154], np.float32) / 255
-HIGH = np.array([250, 226, 207], np.float32) / 255
+# warm medium-fair ramp: deep shadow -> mid tone -> highlight (peach / golden; never white)
+SHADOW = np.array([138, 90, 66], np.float32) / 255
+MID = np.array([221, 168, 132], np.float32) / 255
+HIGH = np.array([244, 210, 180], np.float32) / 255
+# her face was overexposed: highlights are compressed this much (shadows keep their depth)
+HIGHLIGHT_CAP = 0.93
+# lips: blended this far toward a natural rose of their own brightness
+LIP_ROSE = np.array([0.74, 0.36, 0.40], np.float32)
+LIP_MIX = 0.45
 
 
 def hsv(a):
@@ -67,10 +73,42 @@ def correct(img):
     mask = mask[..., None]
 
     lum = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2])[..., None]
-    t = np.clip((lum - 0.18) / 0.62, 0, 1)  # her skin's own shading drives the new tone
+    t = np.clip((lum - 0.18) / 0.62, 0, 1) * HIGHLIGHT_CAP  # her own shading drives the tone
     lowc = SHADOW + (MID - SHADOW) * np.clip(t / 0.55, 0, 1)
     tone = np.where(t < 0.55, lowc, MID + (HIGH - MID) * np.clip((t - 0.55) / 0.45, 0, 1))
     out = a * (1 - mask) + tone * mask
+
+    # blue fringes just outside the skin (eyelids, brow edges, arm outlines): too dark or too
+    # coloured for the skin mask, but still blue -> the same shade in a warm brown
+    ring = np.asarray(m.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1.2)))
+    ring = ring.astype(np.float32) / 255
+    fringe = ring * cool * band(s, -1, 0, 0.5, 0.62) * (1 - mask[..., 0])
+    fringe[:, : gx + 2] = 0
+    fringe[: int(0.2 * H)] = 0
+    warm_dark = np.clip(lum * np.array([1.22, 0.96, 0.78], np.float32), 0, 1)
+    out = out * (1 - fringe[..., None]) + warm_dark * fringe[..., None]
+
+    # lips: the blue-tinted mauve reads purple on warm skin -> a natural rose, same shading
+    lipm = lips.copy()
+    lipm[:, : gx + 2] = 0
+    lipm[: int(0.2 * H)] = 0
+    lipm = np.asarray(Image.fromarray((lipm * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)))
+    lipm = (lipm.astype(np.float32) / 255)[..., None] * LIP_MIX
+    rose = LIP_ROSE * (lum / 0.5)  # keep each pixel's brightness
+    out = out * (1 - lipm) + np.clip(rose, 0, 1) * lipm
+
+    # facial clarity: a light unsharp mask on her face area only (eyes, brows, nose, lips)
+    face = np.asarray(m).astype(np.float32) / 255
+    face[:, : gx + 2] = 0
+    face[: int(0.2 * H)] = 0
+    face[int(0.42 * H):] = 0  # head and neck only, not the hands or dress
+    fm = Image.fromarray((face * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))
+    fm = fm.filter(ImageFilter.GaussianBlur(4))
+    fm = (np.asarray(fm).astype(np.float32) / 255)[..., None]
+    base = Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8))
+    sharp = base.filter(ImageFilter.UnsharpMask(radius=1.1, percent=70, threshold=2))
+    out = (np.asarray(base).astype(np.float32) / 255) * (1 - fm) + (np.asarray(sharp).astype(np.float32) / 255) * fm
+
     res = (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
     src = np.asarray(img.convert('RGB'))
     res[:, : gx + 2] = src[:, : gx + 2]  # bit-exact copy of Krishna's side
