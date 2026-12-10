@@ -8,7 +8,10 @@ import {
   currentState,
   deleteWish,
   formatDate,
+  linkError,
   listWishes,
+  sendPasswordReset,
+  setPassword,
   signIn,
   signOut,
   toCsv,
@@ -41,7 +44,7 @@ export function AdminApp() {
           <p className="adm__eyebrow">{weddingData.couple.familyNames}</p>
           <h1 className="adm__title">Guest Wishes</h1>
         </div>
-        {state === 'admin' || state === 'not-admin' ? (
+        {state === 'admin' || state === 'not-admin' || state === 'set-password' ? (
           <button
             className="adm-btn adm-btn--ghost"
             onClick={async () => {
@@ -71,6 +74,8 @@ export function AdminApp() {
         <p className="adm__muted">Loading…</p>
       ) : state === 'signed-out' ? (
         <Login onDone={refreshState} />
+      ) : state === 'set-password' ? (
+        <SetPassword onDone={refreshState} />
       ) : state === 'not-admin' ? (
         <section className="adm-card adm-card--narrow" role="alert">
           <h2>No access</h2>
@@ -87,12 +92,28 @@ function Login({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(linkError);
+  const [info, setInfo] = useState<string | null>(null);
+
+  async function forgot() {
+    if (!email.trim()) return setError('Enter your email above first, then tap “Forgot password?”.');
+    setBusy(true);
+    setError(null);
+    try {
+      await sendPasswordReset(email.trim());
+      setInfo('If that email is an admin account, a link to choose a new password is on its way. Open it on this device.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send the email. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setInfo(null);
     try {
       await signIn(email.trim(), password);
       onDone();
@@ -120,8 +141,69 @@ function Login({ onDone }: { onDone: () => void }) {
       <p className="adm__error" role="alert">
         {error}
       </p>
+      {info && <p className="adm__muted">{info}</p>}
       <button className="adm-btn adm-btn--primary" disabled={busy}>
-        {busy ? 'Signing in…' : 'Sign in'}
+        {busy ? 'Please wait…' : 'Sign in'}
+      </button>
+      <button type="button" className="adm-btn adm-btn--link" onClick={() => void forgot()} disabled={busy}>
+        Forgot password?
+      </button>
+    </form>
+  );
+}
+
+/** After an invitation or password-reset link: choose the password used to sign in from now on. */
+function SetPassword({ onDone }: { onDone: () => void }) {
+  const [password, setPw] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (password.length < 8) return setError('Use at least 8 characters.');
+    if (password !== confirm) return setError('The two passwords don’t match.');
+    setBusy(true);
+    setError(null);
+    try {
+      await setPassword(password);
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the password. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="adm-card adm-card--narrow adm-login" onSubmit={submit}>
+      <h2>Choose your password</h2>
+      <p className="adm__muted">You’ll use your email and this password to sign in from now on.</p>
+      <label htmlFor="adm-new-password">New password</label>
+      <input
+        id="adm-new-password"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        required
+        value={password}
+        onChange={(e) => setPw(e.target.value)}
+      />
+      <label htmlFor="adm-confirm-password">Confirm password</label>
+      <input
+        id="adm-confirm-password"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        required
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+      />
+      <p className="adm__error" role="alert">
+        {error}
+      </p>
+      <button className="adm-btn adm-btn--primary" disabled={busy}>
+        {busy ? 'Saving…' : 'Save password'}
       </button>
     </form>
   );

@@ -6,7 +6,23 @@ import type { GuestWish } from '@/lib/guestWishes';
  * only lets accounts listed in public.wedding_admins read or delete entries.
  * In development without keys, a local mock is used (any email, password "dev").
  */
-export type AdminState = 'signed-out' | 'not-admin' | 'admin';
+export type AdminState = 'signed-out' | 'set-password' | 'not-admin' | 'admin';
+
+/**
+ * An emailed invitation or password-reset link lands here with `#…&type=invite` (or `recovery`)
+ * and signs the person in. Read it before the Supabase client consumes the URL, so they are
+ * asked to choose a password first.
+ */
+const linkParams = new URLSearchParams(window.location.hash.slice(1));
+let pendingPasswordLink = ['invite', 'recovery'].includes(linkParams.get('type') ?? '');
+/** An expired or already-used link comes back as `#error=…`. */
+export const linkError = linkParams.get('error')
+  ? 'That email link has expired or was already used. Use “Forgot password?” to get a new one.'
+  : null;
+if (linkError) history.replaceState(null, '', window.location.pathname);
+
+/** Where emailed links (invitation, password reset) should return to. */
+const ADMIN_URL = `${window.location.origin}${window.location.pathname}`;
 
 const MOCK_SESSION = 'dev-admin-session';
 
@@ -22,6 +38,7 @@ export async function currentState(): Promise<AdminState> {
   const client = await sb();
   const { data } = await client.auth.getSession();
   if (!data.session) return 'signed-out';
+  if (pendingPasswordLink) return 'set-password';
   const { data: isAdmin, error } = await client.rpc('is_wedding_admin');
   if (error) throw error;
   return isAdmin ? 'admin' : 'not-admin';
@@ -35,6 +52,20 @@ export async function signIn(email: string, password: string): Promise<void> {
   }
   const { error } = await (await sb()).auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Incorrect email or password.' : error.message);
+}
+
+/** Sets the signed-in account's password (after an invitation or reset link). */
+export async function setPassword(password: string): Promise<void> {
+  const { error } = await (await sb()).auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+  pendingPasswordLink = false;
+  history.replaceState(null, '', window.location.pathname);
+}
+
+/** Emails a password-reset link that returns to this page. */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { error } = await (await sb()).auth.resetPasswordForEmail(email, { redirectTo: ADMIN_URL });
+  if (error) throw new Error(error.message);
 }
 
 export async function signOut(): Promise<void> {
