@@ -86,6 +86,8 @@ export function RsvpSection() {
         setServerError(`Please keep your message under ${MESSAGE_MAX} characters.`);
       } else if (code === 'unavailable' && wishesPreviewMode) {
         setServerError('This browser is blocking storage, so the preview could not save your note.');
+      } else if (code === 'unavailable') {
+        setServerError('We couldn’t send your wishes just now. Please try again a little later.');
       } else {
         setServerError('We couldn’t send your wishes just now. Please check your connection and try again.');
       }

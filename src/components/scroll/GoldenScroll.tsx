@@ -8,7 +8,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ScrollRod } from './ScrollRod';
 import { Tassel } from './Tassel';
 import { HandHint } from './HandHint';
@@ -21,19 +21,28 @@ interface GoldenScrollProps {
   children: ReactNode;
   /** Called once when the parchment has fully unrolled. */
   onReveal?: () => void;
+  /**
+   * Draw the tassel down by itself shortly after the scroll comes fully into view, then
+   * unroll as if pulled. The guest can still grab the tassel until the unrolling begins.
+   */
+  autoReveal?: boolean;
 }
 
 const TAP_SLOP = 6; // px of movement still treated as a tap
 const COMMIT_RATIO = 0.3; // release past this fraction and the scroll finishes opening
 // Quick start (Ganesh shows within ~1s of a tap) with a soft settle at the end.
 const UNROLL_EASE = [0.35, 0.1, 0.25, 1] as const;
+/** Automatic reveal: pause to see "Pull to Reveal", then draw the tassel down this far. */
+const AUTO_DELAY_MS = 1300;
+const AUTO_PULL_RATIO = 0.24;
+const AUTO_PULL_S = 1;
 
 /**
  * Traditional golden scroll: a metallic top rod, rolled parchment on a lower rod
  * and a hanging tassel. Drag the tassel down (mouse or touch), or tap it, to unroll.
  * Only the tassel captures the pointer, so normal page scrolling is never blocked.
  */
-export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
+export function GoldenScroll({ children, onReveal, autoReveal = false }: GoldenScrollProps) {
   const reduce = useReducedMotion();
   const pull = useMotionValue(0); // visible parchment height in px
   const tilt = useMotionValue(0);
@@ -50,6 +59,23 @@ export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
   // Rose petals start the instant the guest first touches / taps the tassel.
   const [showerOn, setShowerOn] = useState(false);
   const startShower = useCallback(() => setShowerOn(true), []);
+
+  // Automatic reveal (once per visit). It only ever runs before the guest has touched the
+  // tassel, and a touch during its first pull hands over to the guest's drag: the two can
+  // never move the scroll at the same time. Once the unrolling itself starts, it finishes.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { amount: 0.85 });
+  const autoTried = useRef(false);
+  const autoPull = useRef<ReturnType<typeof animate> | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
+  /** The guest caught the tassel mid automatic pull: letting go then completes the reveal. */
+  const caughtAutoPull = useRef(false);
+  const stopAutoPull = () => {
+    autoPull.current?.stop();
+    autoPull.current = null;
+    caughtAutoPull.current = true;
+    setAutoBusy(false);
+  };
 
   // Track the full parchment height (fonts/images can change it).
   useLayoutEffect(() => {
@@ -87,6 +113,33 @@ export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
     });
   }, [onReveal, pull, reduce, startShower, tilt]);
 
+  useEffect(() => {
+    if (!autoReveal || !inView || autoTried.current || committed.current || drag.current) return;
+    // must stay in view for the whole pause (a tour passing by doesn't count)
+    const t = window.setTimeout(() => {
+      if (autoTried.current || committed.current || drag.current) return;
+      autoTried.current = true;
+      setAutoBusy(true); // the website tour waits for this to finish
+      setInteracted(true); // the hand hint gives way
+      if (reduce) {
+        reveal();
+        return;
+      }
+      tilt.set(-9); // the tassel swings a little as it is drawn down
+      autoPull.current = animate(pull, fullRef.current * AUTO_PULL_RATIO, {
+        duration: AUTO_PULL_S,
+        ease: [0.45, 0, 0.3, 1],
+        onComplete: () => {
+          autoPull.current = null;
+          tilt.set(0);
+          reveal();
+        },
+      });
+    }, AUTO_DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [autoReveal, inView, reduce, reveal, pull, tilt]);
+  useEffect(() => () => autoPull.current?.stop(), []);
+
   const onPointerMove = (e: { clientX: number; clientY: number }) => {
     const d = drag.current;
     if (!d || committed.current) return;
@@ -110,8 +163,8 @@ export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
     drag.current = null;
     tilt.set(0);
     if (!d || committed.current) return;
-    if (d.moved <= TAP_SLOP || pull.get() > fullRef.current * COMMIT_RATIO) {
-      reveal(); // tap, or pulled far enough
+    if (d.moved <= TAP_SLOP || pull.get() > fullRef.current * COMMIT_RATIO || caughtAutoPull.current) {
+      reveal(); // tap, pulled far enough, or let go of a reveal that was already under way
     } else {
       animate(pull, 0, { type: 'spring', stiffness: 260, damping: 26 }); // roll back up
     }
@@ -124,6 +177,7 @@ export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (committed.current || drag.current) return;
+    if (autoPull.current) stopAutoPull(); // the guest takes over from the automatic pull
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -152,7 +206,11 @@ export function GoldenScroll({ children, onReveal }: GoldenScrollProps) {
   };
 
   return (
-    <div className={`golden-scroll ${revealed ? 'is-revealed' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`golden-scroll ${revealed ? 'is-revealed' : ''}`}
+      data-auto-busy={autoBusy && !revealed ? '' : undefined}
+    >
       <ScrollRod className="golden-scroll__rod-top" />
 
       <motion.div className="golden-scroll__paper" style={{ height: revealed ? 'auto' : pull }}>

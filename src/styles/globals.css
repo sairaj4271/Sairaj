@@ -35,8 +35,7 @@ body {
    page scrolling and pinch zoom are untouched. */
 button,
 a,
-[role='button'],
-.book {
+[role='button'] {
   touch-action: manipulation;
 }
 
@@ -127,4 +126,26 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Opening: the book fills the screen and the document stays still (no rubber-band, no
+   pull-to-refresh, no sideways overflow). Removed once the book has gone. */
+html.is-storybook,
+html.is-storybook body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* The website sections are laid out (so they can measure themselves) but stay invisible and
+   unreachable until the opening book has gone completely: the two are never seen together. */
+.site-sections:not(.is-shown) {
+  visibility: hidden;
+}
+.site-sections.is-shown {
+  animation: site-sections-in 0.8s ease-out both;
+}
+@keyframes site-sections-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

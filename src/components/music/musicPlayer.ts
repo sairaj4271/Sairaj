@@ -15,8 +15,9 @@ import { weddingData } from '@/data/weddingData';
  * - Status becomes 'playing' only after the browser confirms playback (no false "on").
  * - OFF pauses at the exact position; ON resumes the same song from there.
  * - After Song 2 ends the playlist stops (no loop). Turning music on again starts over.
- * - A refresh continues where the music was (same tab), and a guest's "off" is remembered,
- *   so music is never forced back on.
+ * - Music is ON by default on every new visit. A refresh continues where the music was (same
+ *   tab), and a guest's "off" is remembered for the rest of that visit (sessionStorage), so
+ *   music is never forced back on while they are here.
  */
 export type MusicStatus = 'off' | 'loading' | 'playing' | 'blocked' | 'error';
 
@@ -36,7 +37,7 @@ let pausedForHiddenTab = false;
 const listeners = new Set<() => void>();
 
 /* ───────── remembered state (wrapped: storage can be unavailable) ───────── */
-const OFF_KEY = 'wedding-music-off'; // localStorage: the guest turned music off
+const OFF_KEY = 'wedding-music-off'; // sessionStorage: the guest turned music off during this visit
 const POS_KEY = 'wedding-music-position'; // sessionStorage: {track, time, finished} for refreshes
 
 function store(kind: 'local' | 'session', key: string, value: string | null) {
@@ -56,8 +57,11 @@ function read(kind: 'local' | 'session', key: string): string | null {
   }
 }
 
-/** The guest switched music off on an earlier visit/refresh. */
-export const musicPreferenceOff = read('local', OFF_KEY) === '1';
+// Earlier versions remembered "off" for good in localStorage: clear it, so music is on by default.
+store('local', OFF_KEY, null);
+
+/** The guest switched music off earlier in this visit (before a refresh). */
+export const musicPreferenceOff = read('session', OFF_KEY) === '1';
 if (musicPreferenceOff) turnedOffByGuest = true;
 
 let lastSaved = 0;
@@ -182,12 +186,12 @@ export const music = {
   toggle() {
     if (status === 'playing' || status === 'loading') {
       turnedOffByGuest = true;
-      store('local', OFF_KEY, '1');
+      store('session', OFF_KEY, '1');
       pause();
       savePosition(true);
     } else {
       turnedOffByGuest = false;
-      store('local', OFF_KEY, null);
+      store('session', OFF_KEY, null);
       void play();
     }
   },
@@ -207,7 +211,7 @@ export const music = {
   begin() {
     if (status === 'playing' || status === 'loading') return;
     turnedOffByGuest = false;
-    store('local', OFF_KEY, null);
+    store('session', OFF_KEY, null);
     void play();
   },
 

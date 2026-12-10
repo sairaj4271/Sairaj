@@ -1,41 +1,135 @@
+/* The storybook's setting: a softly lit temple sanctum in ivory, champagne gold and maroon. */
 .intro-scene {
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: var(--space-5) var(--space-3);
+  isolation: isolate;
   overflow: hidden;
-  background: var(--gradient-ivory-blush);
 }
 
-/* Soft gold halo behind the book */
-.intro-scene__glow {
+.intro-scene__backdrop,
+.intro-scene__mandala,
+.intro-scene__toran,
+.intro-scene__diyas {
   position: absolute;
-  top: 50%;
+  pointer-events: none;
+}
+
+.intro-scene__backdrop {
+  inset: 0;
+  z-index: -3;
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse 70% 55% at 50% 52%, rgba(255, 236, 190, 0.9) 0%, rgba(255, 236, 190, 0) 70%),
+    radial-gradient(ellipse at 50% 0%, #fffaf2 0%, rgba(255, 250, 242, 0) 55%),
+    linear-gradient(180deg, #f8efdf 0%, #f3e2c4 55%, #e9cfa6 100%);
+}
+/* warm vignette at the edges, like lamplight falling off */
+.intro-scene__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(110, 31, 47, 0.18) 100%);
+}
+
+/* faint gold mandala behind the book, turning very slowly */
+.intro-scene__mandala {
   left: 50%;
-  width: min(120vw, 900px);
+  top: 52%;
+  z-index: -2;
+  width: min(150vmin, 1100px);
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(232, 210, 143, 0.35) 0%, rgba(246, 220, 214, 0.25) 40%, transparent 70%);
-  pointer-events: none;
+  opacity: 0.16;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(184, 134, 50, 0.9) 0deg 1.2deg, transparent 1.2deg 11.25deg),
+    radial-gradient(circle, transparent 0 24%, rgba(184, 134, 50, 0.8) 24.3% 24.7%, transparent 25% 39%,
+      rgba(184, 134, 50, 0.7) 39.3% 39.7%, transparent 40% 55%, rgba(184, 134, 50, 0.6) 55.3% 55.7%, transparent 56%);
+  -webkit-mask: radial-gradient(circle, #000 0 50%, transparent 70%);
+  mask: radial-gradient(circle, #000 0 50%, transparent 70%);
+  animation: intro-mandala 140s linear infinite;
+}
+@keyframes intro-mandala {
+  to { rotate: 360deg; }
 }
 
-/* "Scroll" cue: pinned to the foot of the section, below the book and its "Tap to open"
-   hint, so it adds no height. Fades away once the guest scrolls. */
-.intro-scene__scroll {
+/* marigold-and-mango-leaf toran across the top */
+.intro-scene__toran {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 30px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='30' viewBox='0 0 64 30'><path d='M0 3 Q32 22 64 3' fill='none' stroke='%23b88632' stroke-width='1'/><g fill='%23ec8f1c'><circle cx='8' cy='8.5' r='3.2'/><circle cx='20' cy='14' r='3.4'/><circle cx='44' cy='14' r='3.4'/><circle cx='56' cy='8.5' r='3.2'/></g><g fill='%23f6b52e'><circle cx='14' cy='11.6' r='3'/><circle cx='26' cy='15.6' r='3'/><circle cx='38' cy='15.6' r='3'/><circle cx='50' cy='11.6' r='3'/></g><path d='M32 15 C29 20 29 25 32 29 C35 25 35 20 32 15 Z' fill='%234f7a2a'/><circle cx='32' cy='15.5' r='2.6' fill='%23c2273d'/></svg>")
+      repeat-x 0 0 / 64px 30px;
+  filter: drop-shadow(0 2px 2px rgba(110, 31, 47, 0.25));
+}
+
+/* two diyas glowing at the foot of the scene (wider screens: phones keep the corners clear) */
+.intro-scene__diyas {
+  inset: auto 0 18px 0;
+  z-index: 0;
+  display: none;
+  justify-content: space-between;
+  padding: 0 max(24px, 4vw);
+}
+@media (min-width: 900px) {
+  .intro-scene__diyas {
+    display: flex;
+  }
+}
+.intro-scene__diyas span {
+  position: relative;
+  width: 46px;
+  height: 22px;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #c9883a, #8a4b1c);
+  box-shadow: inset 0 3px 0 rgba(255, 220, 160, 0.4);
+}
+/* the flame */
+.intro-scene__diyas span::before {
+  content: '';
   position: absolute;
   left: 50%;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 2;
+  bottom: 18px;
+  width: 12px;
+  height: 22px;
   translate: -50% 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s var(--ease-elegant);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse at 50% 75%, #fffbe6 0%, #ffd56b 40%, #f08a24 80%, rgba(240, 138, 36, 0) 100%);
+  transform-origin: 50% 100%;
+  animation: intro-flame 1.6s ease-in-out infinite alternate;
 }
-.intro-scene__scroll.is-shown {
-  opacity: 1;
-  pointer-events: auto;
-  transition-delay: 1.2s; /* appears after the opening screen has gone */
+/* its glow */
+.intro-scene__diyas span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 150px;
+  height: 150px;
+  translate: -50% 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 120, 0.45), rgba(255, 206, 120, 0) 65%);
+  animation: intro-glow 2.2s ease-in-out infinite alternate;
+}
+.intro-scene__diyas span:last-child::before {
+  animation-delay: -0.7s;
+}
+@keyframes intro-flame {
+  0% { transform: scale(1, 1) rotate(-2deg); }
+  50% { transform: scale(0.94, 1.08) rotate(2deg); }
+  100% { transform: scale(1.04, 0.95) rotate(-1deg); }
+}
+@keyframes intro-glow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-scene__mandala,
+  .intro-scene__diyas span::before,
+  .intro-scene__diyas span::after {
+    animation: none;
+  }
 }

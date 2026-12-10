@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useViewport } from '@/hooks/useViewport';
 import { weddingData } from '@/data/weddingData';
@@ -15,8 +15,13 @@ interface InvitationBookProps {
    * same opening animation and tap lock as a manual tap. Ignored if the book is already open.
    */
   autoOpen?: boolean;
-  /** The guest pressed / touched / clicked the book (or used the keyboard on it). */
+  /**
+   * The guest deliberately used the book: a tap / click, a horizontal swipe across it, or
+   * Enter / Space. A vertical swipe that scrolls the page does NOT count.
+   */
   onUserInteract?: () => void;
+  /** Called when an opening has fully finished (cover open, spread settled). */
+  onOpenSettled?: () => void;
 }
 
 const BOOK_RATIO = 1.4; // height / width
@@ -26,7 +31,12 @@ const OPEN_EASE = [0.65, 0, 0.35, 1] as const;
  * Wine-velvet 3D invitation book. Tap / click / Enter / Space opens the cover;
  * the open spread is re-centred and scaled down to fit narrow screens.
  */
-export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: InvitationBookProps) {
+export function InvitationBook({
+  onToggle,
+  autoOpen = false,
+  onUserInteract,
+  onOpenSettled,
+}: InvitationBookProps) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const { width: vw, height: vh } = useViewport();
@@ -37,6 +47,8 @@ export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: I
   const openScale = Math.min(1, (vw * 0.88) / (bookW * 2));
 
   const duration = reduce ? 0 : 1.6;
+  const settleTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
 
   // While the cover is moving, extra taps are ignored so a quick double tap can't reverse it
   // mid-turn and leave the book half-open.
@@ -50,7 +62,11 @@ export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: I
     const next = !open;
     setOpen(next);
     onToggle?.(next);
-  }, [open, onToggle, duration]);
+    if (next) {
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => onOpenSettled?.(), duration * 1000);
+    }
+  }, [open, onToggle, onOpenSettled, duration]);
 
   /**
    * One click handler for the whole book (the cover button's own click bubbles up here, so
@@ -60,6 +76,26 @@ export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: I
    */
   const onBookClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!open || (e.target as Element).closest('.book__cover')) toggle();
+  };
+
+  // Horizontal swipe across the book = deliberate book interaction (vertical = page scroll).
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    swipeStart.current = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const s = swipeStart.current;
+    swipeStart.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) onUserInteract?.();
+  };
+  const onPointerCancel = () => {
+    swipeStart.current = null; // the browser took over (page scroll): not a book interaction
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') onUserInteract?.();
   };
 
   // Automatic presentation: open once when asked, unless the guest already opened it.
@@ -80,8 +116,12 @@ export function InvitationBook({ onToggle, autoOpen = false, onUserInteract }: I
       >
         <motion.div
           onClick={onBookClick}
-          onPointerDownCapture={onUserInteract}
-          onKeyDownCapture={onUserInteract}
+          // capture phase: the guest's intent is recorded before the tap opens/closes the book
+          onClickCapture={onUserInteract}
+          onKeyDownCapture={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
           className="book"
           style={{ '--book-w': `${bookW}px`, '--book-h': `${Math.round(bookW * BOOK_RATIO)}px` } as CSSProperties}
           initial={false}

@@ -90,6 +90,8 @@
 /* Wide: both photos share one 3D stage */
 .story-stage.is-wide {
   height: min(70vh, 600px);
+  /* the visible screen with the mobile address bar showing (vh above for older browsers) */
+  height: min(70svh, 600px);
   min-height: 380px;
 }
 .story-stage.is-wide .story-card {
@@ -99,6 +101,7 @@
   translate: -50% -50%; /* centring; Framer Motion's transform adds the 3D offset on top */
   /* as tall as the stage allows, but never wider than 62% of it; height follows the photo's ratio */
   width: min(46%, calc(min(70vh, 600px) * var(--ratio)));
+  width: min(46%, calc(min(70svh, 600px) * var(--ratio)));
 }
 
 /* Narrow: one photo at a time */
@@ -110,6 +113,8 @@
 }
 .story-stage.is-narrow .story-card {
   width: min(100%, calc(66vh * var(--ratio)));
+  /* a whole photo fits the visible screen even while the address bar shows */
+  width: min(100%, calc(62svh * var(--ratio)));
 }
 
 .story-card {

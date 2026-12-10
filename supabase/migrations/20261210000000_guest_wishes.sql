@@ -1,6 +1,6 @@
 -- ─────────────────────────────────────────────────────────────
 --  Guest wishes ("A Note for the Couple") – Supabase schema
---  Run once in Supabase → SQL Editor. Safe to re-run.
+--  Run once in Supabase → SQL Editor (or `supabase db push`). Safe to re-run.
 --
 --  Security model
 --   • Guests (anon key) can ONLY call submit_guest_wish(). They cannot read,

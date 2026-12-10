@@ -1,6 +1,6 @@
 /**
  * Canonical mobile number (+<country><number>), mirroring public.normalize_mobile() in
- * supabase/schema.sql. Accepts Indian mobiles with or without +91 / 0, and international
+ * supabase/migrations/20261210000000_guest_wishes.sql. Accepts Indian mobiles with or without +91 / 0, and international
  * numbers written with + or 00. Returns null when the number isn't valid.
  */
 export function normalizeMobile(raw: string): string | null {

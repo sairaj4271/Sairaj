@@ -14,6 +14,9 @@
 }
 
 .book {
+  /* vertical page scrolling and pinch zoom stay native over the book; horizontal swipes
+     come to the book (deliberate book interaction) */
+  touch-action: pan-y pinch-zoom;
   position: relative;
   width: var(--book-w);
   height: var(--book-h);

@@ -359,7 +359,7 @@
 
 .rcp-details dt {
   font-family: var(--rcp-montserrat);
-  font-size: 0.66rem;
+  font-size: 0.7rem; /* ~11px: readable on phones */
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;

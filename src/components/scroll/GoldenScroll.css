@@ -97,6 +97,8 @@
   z-index: 1;
   margin: -6px 4px -10px;
   overflow: hidden;
+  /* never the browser's scroll anchor: unrolling must not nudge the page while it grows */
+  overflow-anchor: none;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
     linear-gradient(180deg, #fffaf2 0%, #fbf1e3 60%, #f7e9e7 100%);

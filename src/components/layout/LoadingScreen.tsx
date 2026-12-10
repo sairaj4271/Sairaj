@@ -143,15 +143,19 @@ export function LoadingScreen({ awaitingTap = false, onBegin }: LoadingScreenPro
       <motion.div className="loading-screen__bar" variants={fade} aria-hidden="true">
         <span className="loading-screen__glint" />
       </motion.div>
-      <motion.div className="loading-screen__label-wrap" variants={fade}>
+      {/* heading and button sit in their own rows (normal flow), so they can never overlap */}
+      <motion.div className="loading-screen__text" variants={fade}>
         <motion.p
           className="loading-screen__label"
-          initial={reduce ? false : { opacity: 0, letterSpacing: '0.62em' }}
-          animate={{ opacity: 1, letterSpacing: '0.35em' }}
-          transition={{ duration: 1.6, delay: 0.5, ease: EASE }}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.4, delay: 0.5, ease: EASE }}
         >
           A Beautiful Celebration Awaits
         </motion.p>
+      </motion.div>
+      {/* the row is always reserved, so the screen never shifts when the button appears */}
+      <motion.div className="loading-screen__action" variants={fade}>
         <AnimatePresence>
           {awaitingTap && (
             <motion.button

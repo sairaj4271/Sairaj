@@ -22,8 +22,9 @@ export class WishError extends Error {
 
 /** Save a guest's note. One entry per mobile number: a repeat returns 'duplicate'. */
 export async function submitGuestWish(name: string, mobile: string, message: string): Promise<SubmitResult> {
-  if (wishesPreviewMode) {
-    // Supabase not connected: browser-only preview storage (the form says so clearly)
+  if (import.meta.env.DEV && wishesPreviewMode) {
+    // development without Supabase keys only: browser preview storage (the form says so clearly).
+    // Never in a production build (import.meta.env.DEV is false there, so this is removed).
     const { mockSubmit } = await import('./devMock');
     return mockSubmit(name, mobile, message);
   }

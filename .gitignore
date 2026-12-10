@@ -3,3 +3,9 @@ dist
 *.local
 .DS_Store
 *.tsbuildinfo
+
+# environment files and Vercel CLI link: never committed
+.env
+.env.*
+!.env.example
+.vercel

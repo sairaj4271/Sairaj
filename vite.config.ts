@@ -34,8 +34,24 @@ function sharePreview(siteUrl: string | undefined): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+/**
+ * Guest wishes are saved in Supabase. A Vercel PRODUCTION build without the Supabase keys
+ * would publish a form that cannot save, so it stops with a clear message instead.
+ * Preview deployments and local builds only warn (keys may be added to Preview later).
+ */
+function requireSupabaseKeys(env: Record<string, string>, command: string) {
+  if (command !== 'build') return;
+  const missing = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'].filter((k) => !env[k]?.trim());
+  if (!missing.length) return;
+  const msg = `Missing ${missing.join(' and ')}: the guest wishes form cannot save. See supabase/README.md.`;
+  if (process.env.VERCEL_ENV === 'production') throw new Error(msg);
+  console.warn(`\n⚠ ${msg}\n`);
+}
+
+export default defineConfig(({ mode, command }) => {
+  // loadEnv reads .env files AND the host's environment variables (Vercel's included)
   const env = loadEnv(mode, process.cwd(), 'VITE_');
+  requireSupabaseKeys(env, command);
   return {
     plugins: [react(), sharePreview(env.VITE_SITE_URL)],
     resolve: {

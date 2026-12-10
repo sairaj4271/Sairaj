@@ -76,7 +76,10 @@ function SaveTheDateCard() {
   );
 }
 
-/** Save the Date: pull the tassel to unroll the golden scroll, then countdown + calendar. */
+/**
+ * Save the Date: the tassel draws itself down shortly after the scroll comes into view (the
+ * guest may also pull it), unrolling the golden scroll; then countdown + calendar.
+ */
 export function SaveTheDate() {
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -103,7 +106,7 @@ export function SaveTheDate() {
         </h2>
       </motion.header>
 
-      <GoldenScroll onReveal={() => setRevealed(true)}>
+      <GoldenScroll autoReveal onReveal={() => setRevealed(true)}>
         <SaveTheDateCard />
       </GoldenScroll>
 
