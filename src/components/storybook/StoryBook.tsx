@@ -56,7 +56,7 @@ const TURN_S = opening(1.15);
 const COVER_S = opening(1.7);
 const SETTLE_S = opening(0.95);
 /** The closed book waits this long for the guest before opening itself (once per visit). */
-const OPEN_DELAY_MS = 3000;
+const OPEN_DELAY_MS = 2000;
 /** Golden light from the spine plays for this long before reading begins (2600 → 2000 ms). */
 const REVEAL_MS = opening(2600);
 /** The open button fades before the book settles (320 → 246 ms). */

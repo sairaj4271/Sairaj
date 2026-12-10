@@ -4,7 +4,7 @@ import { presentSection, wait } from '@/components/storybook/tour';
 /** Keys that scroll the page. */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
 /** Pause after the website appears, before the first glide. */
-const START_DELAY_MS = 900;
+const START_DELAY_MS = 600;
 
 /**
  * Automatic website tour: once `active` (the opening book has gone), the window glides through

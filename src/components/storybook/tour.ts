@@ -34,6 +34,35 @@ export const TOUR = {
   busyMaxMs: 12000,
 } as const;
 
+/**
+ * Website tour pacing (after the book). Each pause is set by the words actually on screen at
+ * that moment, not the section's average, so a screen of names gets reading time and a screen
+ * of photos or decoration moves on quickly. About 35% faster than the old pacing overall
+ * (old pauses: 2.7-6.1 s per screen; old window glides: 1.5x the book's).
+ */
+export const SITE = {
+  readBaseMs: 1300,
+  readPerWordMs: 48,
+  readMinMs: 1700,
+  readMaxMs: 4200,
+  /** each step moves this share of the screen (old: 0.72); the rest overlaps for context */
+  stepOfScreen: 0.84,
+  /** a leftover smaller than this share of the screen is not worth its own stop */
+  minStepOfScreen: 0.2,
+  /** window glides take this much longer than book-page glides (old: 1.5) */
+  glideFactor: 1.1,
+  /** safety: never more than this many stops in one section */
+  maxSteps: 10,
+} as const;
+
+/**
+ * Every stop of the automatic presentation (book pages and website screens) is this much
+ * shorter, never below STOP_FLOOR_MS so a screen is still seen and its text can be read.
+ */
+export const STOP_TRIM_MS = 2000;
+export const STOP_FLOOR_MS = 1000;
+const trimmed = (ms: number) => Math.max(STOP_FLOOR_MS, ms - STOP_TRIM_MS);
+
 export type Alive = () => boolean;
 
 /** Resolves after `ms`, or early (false) as soon as the tour is cancelled. */
@@ -73,12 +102,6 @@ const windowScroll: Scrollable = {
   set: (top) => window.scrollTo({ top, behavior: 'instant' as ScrollBehavior }),
   max: () => document.documentElement.scrollHeight - window.innerHeight,
 };
-
-/**
- * The whole screen moving is more noticeable than a page scrolling inside the book, so window
- * glides take this much longer than page glides (calm and readable, never a jump).
- */
-const WINDOW_GLIDE_FACTOR = 1.5;
 
 /** Smoothly scrolls to `top` (requestAnimationFrame, eased in and out). */
 function glide(s: Scrollable, top: number, alive: Alive, slower = 1): Promise<boolean> {
@@ -128,10 +151,11 @@ export async function presentPage(scroller: HTMLElement, alive: Alive, speed = 1
     1,
     1 + Math.ceil(Math.max(0, scroller.scrollHeight - scroller.clientHeight) / (scroller.clientHeight * TOUR.stepOfPage)),
   );
-  const perStep = readMs(total / steps) / speed;
+  const perStep = trimmed(readMs(total / steps) / speed);
 
-  if (!(await waitWhileBusy(scroller, alive))) return false;
-  if (!(await wait(perStep, alive))) return false;
+  // the reading time runs while anything on the page plays (Krishna & Radha's clip), not after it
+  const [busyOk, readOk] = await Promise.all([waitWhileBusy(scroller, alive), wait(perStep, alive)]);
+  if (!busyOk || !readOk) return false;
   while (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 4) {
     const next = scroller.scrollTop + scroller.clientHeight * TOUR.stepOfPage;
     if (!(await glideTo(scroller, next, alive))) return false;
@@ -148,24 +172,50 @@ export async function presentPage(scroller: HTMLElement, alive: Alive, speed = 1
  */
 export async function presentSection(section: HTMLElement, alive: Alive): Promise<boolean> {
   const top = () => section.getBoundingClientRect().top + window.scrollY;
-  if (!(await glide(windowScroll, top(), alive, WINDOW_GLIDE_FACTOR))) return false;
+  if (!(await glide(windowScroll, top(), alive, SITE.glideFactor))) return false;
 
-  const vh = window.innerHeight;
-  const total = words(section.innerText || '');
-  const steps = Math.max(1, 1 + Math.ceil(Math.max(0, section.offsetHeight - vh) / (vh * TOUR.stepOfPage)));
-  const perStep = readMs(total / steps);
-
-  const settle = async () =>
-    (await waitWhileBusy(section, alive)) && (await wait(perStep, alive)) && (await waitWhileBusy(section, alive));
+  // the pause starts with the stop (not after a busy wait), and covers what is on screen now
+  const settle = async () => {
+    const [busyOk, readOk] = await Promise.all([
+      waitWhileBusy(section, alive),
+      wait(siteReadMs(wordsOnScreen(section)), alive),
+    ]);
+    return busyOk && readOk && (await waitWhileBusy(section, alive));
+  };
 
   if (!(await settle())) return false;
-  // re-measured every step: a section can grow while it is shown (the scroll unrolling)
-  for (;;) {
-    const end = top() + section.offsetHeight - window.innerHeight;
-    const next = Math.min(window.scrollY + window.innerHeight * TOUR.stepOfPage, end);
-    if (next <= window.scrollY + 4) break;
-    if (!(await glide(windowScroll, next, alive, WINDOW_GLIDE_FACTOR))) return false;
+  // re-measured every step: the screen height changes with Android's address bar, and a
+  // section can grow while it is shown (the Save the Date scroll unrolling)
+  for (let step = 1; step < SITE.maxSteps; step++) {
+    const vh = window.innerHeight;
+    const end = top() + section.offsetHeight - vh;
+    const next = Math.min(window.scrollY + vh * SITE.stepOfScreen, end);
+    // a small leftover is only padding before the next section (whose glide passes through
+    // it); the last section always runs to the very end of the page
+    const minStep = section.nextElementSibling ? vh * SITE.minStepOfScreen : 4;
+    if (next - window.scrollY < minStep) break;
+    if (!(await glide(windowScroll, next, alive, SITE.glideFactor))) return false;
     if (!(await settle())) return false;
   }
   return alive();
+}
+
+function siteReadMs(wordCount: number) {
+  return trimmed(Math.min(SITE.readMaxMs, Math.max(SITE.readMinMs, SITE.readBaseMs + wordCount * SITE.readPerWordMs)));
+}
+
+/** Words of `section` that are on screen right now (hidden and off-screen text excluded). */
+function wordsOnScreen(section: HTMLElement): number {
+  const vh = window.innerHeight;
+  const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+  let count = 0;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent?.trim()) continue;
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= vh || r.width === 0) continue;
+    if (el.closest('[aria-hidden="true"]')) continue;
+    count += words(n.textContent);
+  }
+  return count;
 }
