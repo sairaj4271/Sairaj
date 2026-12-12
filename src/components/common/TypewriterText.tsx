@@ -63,9 +63,11 @@ export function TypewriterText({
   }, [start, text, speed, startDelay, reduce]);
 
   const typing = start && count > 0 && count < text.length;
+  // from the moment it is due to type until the last letter: the website tour waits for this
+  const revealing = start && !reduce && count < text.length;
 
   return (
-    <Tag className={`typewriter ${className ?? ''}`}>
+    <Tag className={`typewriter ${className ?? ''}`} data-revealing={revealing ? '' : undefined}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">{text.slice(0, count)}</span>
       {caret && typing && <span className="typewriter__caret" aria-hidden="true" />}

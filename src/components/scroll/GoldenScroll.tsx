@@ -115,11 +115,14 @@ export function GoldenScroll({ children, onReveal, autoReveal = false }: GoldenS
 
   useEffect(() => {
     if (!autoReveal || !inView || autoTried.current || committed.current || drag.current) return;
-    // must stay in view for the whole pause (a tour passing by doesn't count)
+    // must stay in view for the whole pause (a tour passing by doesn't count); the website
+    // tour already waits during the pause, so it never moves on just before the unrolling
+    setAutoBusy(true);
+    let fired = false;
     const t = window.setTimeout(() => {
-      if (autoTried.current || committed.current || drag.current) return;
+      fired = true;
+      if (autoTried.current || committed.current || drag.current) return setAutoBusy(false);
       autoTried.current = true;
-      setAutoBusy(true); // the website tour waits for this to finish
       setInteracted(true); // the hand hint gives way
       if (reduce) {
         reveal();
@@ -136,7 +139,10 @@ export function GoldenScroll({ children, onReveal, autoReveal = false }: GoldenS
         },
       });
     }, AUTO_DELAY_MS);
-    return () => window.clearTimeout(t);
+    return () => {
+      window.clearTimeout(t);
+      if (!fired) setAutoBusy(false); // left the view during the pause: not busy after all
+    };
   }, [autoReveal, inView, reduce, reveal, pull, tilt]);
   useEffect(() => () => autoPull.current?.stop(), []);
 

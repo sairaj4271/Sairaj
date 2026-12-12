@@ -21,7 +21,8 @@ export function VenueDetailsCard({ reception, ceremony }: { reception: Reception
       className="loc-card"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
+      // a fifth of the card: on short phones the dates at its top show as soon as they are on screen
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
     >
       <GoldCorner position="tl" size={34} />

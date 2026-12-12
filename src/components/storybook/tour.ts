@@ -35,24 +35,46 @@ export const TOUR = {
 } as const;
 
 /**
- * Website tour pacing (after the book). Each pause is set by the words actually on screen at
- * that moment, not the section's average, so a screen of names gets reading time and a screen
- * of photos or decoration moves on quickly. About 35% faster than the old pacing overall
- * (old pauses: 2.7-6.1 s per screen; old window glides: 1.5x the book's).
+ * Website tour (after the book). One controller for every section, built on two rules:
+ * - movement at one perceived speed: a glide's duration follows its distance (a share of the
+ *   screen per second), so short and long moves look the same pace;
+ * - stops that fit the content: a step ends where the next heading, paragraph, photo or field
+ *   begins, so nothing is cut off at the top or left half-read at the bottom, and every piece
+ *   of content is stopped on once. Each pause follows the words on screen at that stop.
  */
 export const SITE = {
-  readBaseMs: 1300,
-  readPerWordMs: 48,
-  readMinMs: 1700,
-  readMaxMs: 4200,
-  /** each step moves this share of the screen (old: 0.72); the rest overlaps for context */
+  /** glide speed, in screen heights per second (every glide, any distance) */
+  speedScreensPerS: 0.85,
+  glideMinMs: 450,
+  glideMaxMs: 2600,
+  /**
+   * Pause at each stop: base + per visible word, within min..max. A photo screen moves on in
+   * about 1.5 s; a screen of family names and blessings (~90 words) gets 5 s.
+   */
+  readBaseMs: 600,
+  readPerWordMs: 50,
+  /** extra for each heading or name (h1-h3) fully on screen: the couple's names, family names */
+  readPerHeadingMs: 300,
+  readMinMs: 1200,
+  readMaxMs: 5000,
+  /**
+   * The pause starts only once the text on screen has finished appearing (names typing out,
+   * headings and paragraphs fading in). At most this long, so a stuck animation never holds
+   * the tour.
+   */
+  revealMaxMs: 6000,
+  /** faded text that has not changed for this long is waiting to be scrolled to, not appearing */
+  revealStallMs: 500,
+  /** text counts as shown at this opacity (its own times its parents') */
+  shownOpacity: 0.95,
+  /** the longest step (share of the screen); the rest stays on screen for context */
   stepOfScreen: 0.84,
-  /** a leftover smaller than this share of the screen is not worth its own stop */
-  minStepOfScreen: 0.2,
-  /** window glides take this much longer than book-page glides (old: 1.5) */
-  glideFactor: 1.1,
+  /** a cut-off item is brought up to this far below the top edge */
+  topMargin: 0.06,
+  /** at most this long for on-screen photos to load before measuring a step */
+  imageWaitMs: 1500,
   /** safety: never more than this many stops in one section */
-  maxSteps: 10,
+  maxSteps: 14,
 } as const;
 
 /**
@@ -103,19 +125,34 @@ const windowScroll: Scrollable = {
   max: () => document.documentElement.scrollHeight - window.innerHeight,
 };
 
-/** Smoothly scrolls to `top` (requestAnimationFrame, eased in and out). */
+/** Smoothly scrolls a book page to `top` (requestAnimationFrame, eased in and out). */
 function glide(s: Scrollable, top: number, alive: Alive, slower = 1): Promise<boolean> {
   const from = s.get();
-  const to = Math.max(0, Math.min(top, s.max()));
-  const dist = Math.abs(to - from);
-  if (dist < 2) return Promise.resolve(true);
+  const dist = Math.abs(Math.max(0, Math.min(top, s.max())) - from);
   const dur = slower * Math.min(TOUR.glideMaxMs, Math.max(TOUR.glideMinMs, TOUR.glideBaseMs + dist * TOUR.glidePerPxMs));
+  return animateScroll(s, top, dur, easeInOut, alive);
+}
+
+const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+/** Glides the window at the website's one perceived speed: duration follows distance. */
+function glideWindow(top: number, alive: Alive): Promise<boolean> {
+  const dist = Math.abs(Math.max(0, Math.min(top, windowScroll.max())) - window.scrollY);
+  const pxPerMs = (window.innerHeight * SITE.speedScreensPerS) / 1000;
+  const dur = Math.min(SITE.glideMaxMs, Math.max(SITE.glideMinMs, dist / pxPerMs));
+  return animateScroll(windowScroll, top, dur, easeInOutSine, alive);
+}
+
+function animateScroll(s: Scrollable, top: number, dur: number, ease: (t: number) => number, alive: Alive): Promise<boolean> {
+  const from = s.get();
+  const to = Math.max(0, Math.min(top, s.max()));
+  if (Math.abs(to - from) < 2) return Promise.resolve(alive());
   return new Promise((resolve) => {
     const t0 = performance.now();
     const step = (now: number) => {
       if (!alive()) return resolve(false);
       const t = Math.min(1, (now - t0) / dur);
-      s.set(from + (to - from) * easeInOut(t));
+      s.set(from + (to - from) * ease(t));
       if (t < 1) requestAnimationFrame(step);
       else resolve(true);
     };
@@ -166,42 +203,163 @@ export async function presentPage(scroller: HTMLElement, alive: Alive, speed = 1
 }
 
 /**
- * Website tour, one full-screen section: glide the window to the section's top, give it time
- * to be read, and glide down a screen at a time while it is taller than the screen. Waits for
- * anything the section is playing by itself (e.g. the Save the Date scroll unrolling).
+ * Website tour, one section: glide to its top, then stop on each part of it in turn. A step
+ * goes at most `stepOfScreen` of the screen, and less when that would cut an item: it then
+ * stops with that item's top just below the screen's top, so the item is seen whole. The
+ * section is done when every item has been fully on screen. Re-measured at every stop: the
+ * screen height changes with Android's address bar, photos load, and the Save the Date
+ * scroll grows while it unrolls. Waits for anything the section plays by itself.
  */
 export async function presentSection(section: HTMLElement, alive: Alive): Promise<boolean> {
   const top = () => section.getBoundingClientRect().top + window.scrollY;
-  if (!(await glide(windowScroll, top(), alive, SITE.glideFactor))) return false;
+  await imagesNearScreen(section);
+  if (!(await glideWindow(top(), alive))) return false;
 
-  // the pause starts with the stop (not after a busy wait), and covers what is on screen now
+  // the reading pause is counted from when the text on screen has fully appeared, never
+  // from the arrival (the names type out and the family cards fade in after it)
+  const read = async () => (await textShown(section, alive)) && wait(siteReadMs(section), alive);
   const settle = async () => {
-    const [busyOk, readOk] = await Promise.all([
-      waitWhileBusy(section, alive),
-      wait(siteReadMs(wordsOnScreen(section)), alive),
-    ]);
-    return busyOk && readOk && (await waitWhileBusy(section, alive));
+    const [busyOk, readOk] = await Promise.all([waitWhileBusy(section, alive), read()]);
+    return busyOk && readOk && (await waitWhileBusy(section, alive)) && (await imagesNearScreen(section), alive());
   };
 
   if (!(await settle())) return false;
-  // re-measured every step: the screen height changes with Android's address bar, and a
-  // section can grow while it is shown (the Save the Date scroll unrolling)
   for (let step = 1; step < SITE.maxSteps; step++) {
-    const vh = window.innerHeight;
-    const end = top() + section.offsetHeight - vh;
-    const next = Math.min(window.scrollY + vh * SITE.stepOfScreen, end);
-    // a small leftover is only padding before the next section (whose glide passes through
-    // it); the last section always runs to the very end of the page
-    const minStep = section.nextElementSibling ? vh * SITE.minStepOfScreen : 4;
-    if (next - window.scrollY < minStep) break;
-    if (!(await glide(windowScroll, next, alive, SITE.glideFactor))) return false;
+    const next = nextStop(section, top);
+    if (next === null) break;
+    if (!(await glideWindow(next, alive))) return false;
     if (!(await settle())) return false;
   }
   return alive();
 }
 
-function siteReadMs(wordCount: number) {
-  return trimmed(Math.min(SITE.readMaxMs, Math.max(SITE.readMinMs, SITE.readBaseMs + wordCount * SITE.readPerWordMs)));
+/** Where the window should stop next in `section`, or null when all of it has been shown. */
+function nextStop(section: HTMLElement, top: () => number): number | null {
+  const vh = window.innerHeight;
+  const y = window.scrollY;
+  const end = Math.min(top() + section.offsetHeight - vh, windowScroll.max());
+  if (end - y < 4) return null;
+
+  const unseen = contentItems(section).filter((b) => b.bottom > y + vh + 2);
+  if (!unseen.length) {
+    // only padding left: the next section's glide passes through it; the last section
+    // still runs to the very end of the page
+    return section.nextElementSibling ? null : end;
+  }
+  const full = y + vh * SITE.stepOfScreen;
+  const cut = Math.min(...unseen.map((b) => b.top));
+  const first = unseen.find((b) => b.top === cut)!;
+  let next = full;
+  // an item that fits on screen is brought in whole, its top just under the screen's top
+  if (first.bottom - first.top <= vh * (1 - SITE.topMargin) && cut - vh * SITE.topMargin < full) {
+    next = Math.max(cut - vh * SITE.topMargin, y + vh * 0.12);
+  }
+  next = Math.min(next, end);
+  // never stop with an item sliced by the screen's top edge: if it has been seen whole, clear
+  // it (even a little past the section's end); if not, stop just above it
+  const items = contentItems(section);
+  for (let i = 0; i < 3; i++) {
+    const sliced = items.find((b) => b.top < next - 2 && b.bottom > next + 8 && b.bottom - b.top < vh * 0.9);
+    if (!sliced) break;
+    if (sliced.bottom <= y + vh + 2) next = sliced.bottom + 2;
+    else if (sliced.top - vh * SITE.topMargin > y + vh * 0.12) next = sliced.top - vh * SITE.topMargin;
+    else break;
+  }
+  return Math.min(next, y + vh, windowScroll.max());
+}
+
+const CONTENT =
+  'h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption,label,input,textarea,select,button,a,img,picture,figure,time,iframe';
+
+/** Page positions of the section's visible content items (headings, text, photos, fields). */
+function contentItems(section: HTMLElement): { top: number; bottom: number }[] {
+  const y = window.scrollY;
+  const out: { top: number; bottom: number }[] = [];
+  for (const el of section.querySelectorAll<HTMLElement>(CONTENT)) {
+    if (el.closest('[aria-hidden="true"], .sr-only')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.position === 'fixed') continue; // (opacity 0 = about to fade in)
+    out.push({ top: r.top + y, bottom: r.bottom + y });
+  }
+  return out;
+}
+
+/** Waits (briefly) for photos on or just below the screen, so heights don't change mid-glide. */
+async function imagesNearScreen(section: HTMLElement): Promise<void> {
+  const vh = window.innerHeight;
+  const pending = Array.from(section.querySelectorAll('img')).filter((img) => {
+    if (img.complete) return false;
+    const r = img.getBoundingClientRect();
+    return r.bottom > -vh && r.top < vh * 2;
+  });
+  if (!pending.length) return;
+  const loaded = Promise.all(pending.map((img) => img.decode().catch(() => undefined)));
+  await Promise.race([loaded, new Promise((r) => setTimeout(r, SITE.imageWaitMs))]);
+}
+
+/** Text that has to be readable before the reading pause starts (decoration and buttons excluded). */
+const TEXT = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption,label,time';
+
+/**
+ * Resolves once the text fully on screen has appeared: no name still typing, and every faded
+ * text either shown or no longer changing (one waiting for more of its block to scroll into
+ * view does not hold the tour; it fades in at a later stop).
+ */
+async function textShown(section: HTMLElement, alive: Alive): Promise<boolean> {
+  const end = performance.now() + SITE.revealMaxMs;
+  let before = '';
+  let stillSince = performance.now();
+  while (performance.now() < end) {
+    if (!alive()) return false;
+    const { typing, faded } = textAppearing(section);
+    if (!typing && !faded) return true;
+    if (faded !== before) {
+      before = faded;
+      stillSince = performance.now();
+    } else if (!typing && performance.now() - stillSince >= SITE.revealStallMs) {
+      return true;
+    }
+    if (!(await wait(100, alive))) return false;
+  }
+  return alive();
+}
+
+/** Typed names still typing on screen, and the opacities of on-screen text not yet shown. */
+function textAppearing(section: HTMLElement): { typing: boolean; faded: string } {
+  const vh = window.innerHeight;
+  const onScreen = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1 && r.top >= -1 && r.bottom <= vh + 1;
+  };
+  const typing = Array.from(section.querySelectorAll('[data-revealing]')).some(onScreen);
+  const faded: string[] = [];
+  for (const el of section.querySelectorAll<HTMLElement>(TEXT)) {
+    if (el.closest('[aria-hidden="true"], .sr-only') || !onScreen(el)) continue;
+    let opacity = 1;
+    for (let a: HTMLElement | null = el; a && a !== document.body; a = a.parentElement) {
+      opacity *= parseFloat(getComputedStyle(a).opacity) || 0;
+    }
+    if (opacity < SITE.shownOpacity) faded.push(opacity.toFixed(2));
+  }
+  return { typing, faded: faded.join(',') };
+}
+
+/** The pause at a stop: by the words on screen, plus a little for each heading or name. */
+function siteReadMs(section: HTMLElement) {
+  const ms = SITE.readBaseMs + wordsOnScreen(section) * SITE.readPerWordMs + headingsOnScreen(section) * SITE.readPerHeadingMs;
+  return Math.min(SITE.readMaxMs, Math.max(SITE.readMinMs, ms));
+}
+
+function headingsOnScreen(section: HTMLElement): number {
+  const vh = window.innerHeight;
+  let n = 0;
+  for (const el of section.querySelectorAll('h1,h2,h3')) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 1 && r.top >= 0 && r.bottom <= vh && !el.closest('[aria-hidden="true"], .sr-only')) n++;
+  }
+  return n;
 }
 
 /** Words of `section` that are on screen right now (hidden and off-screen text excluded). */

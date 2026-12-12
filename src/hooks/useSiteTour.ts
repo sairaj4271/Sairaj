@@ -18,11 +18,19 @@ export function useSiteTour(active: boolean, sectionIds: readonly string[]) {
     if (!active) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    // No browser scroll anchoring while the tour runs: when the Save the Date scroll unrolls,
+    // Chrome would otherwise anchor on the Reception below it and slide the window down past
+    // the unrolling parchment. The tour sets every position itself (re-measured at each stop).
+    const root = document.documentElement;
+    const anchorBefore = root.style.overflowAnchor;
+    root.style.overflowAnchor = 'none';
+
     let stopped = false;
     const alive = () => !stopped;
     const stop = () => {
       if (stopped) return;
       stopped = true;
+      root.style.overflowAnchor = anchorBefore;
       events.forEach(([ev, fn]) => window.removeEventListener(ev, fn, true));
     };
 
@@ -48,9 +56,16 @@ export function useSiteTour(active: boolean, sectionIds: readonly string[]) {
     events.forEach(([ev, fn]) => window.addEventListener(ev, fn, { capture: true, passive: true }));
 
     void (async () => {
+      // fonts change text heights: measure only once they are in (never waiting long)
+      await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
       if (!(await wait(START_DELAY_MS, alive))) return;
       for (const id of sectionIds) {
-        const section = document.getElementById(id);
+        // sections mount progressively: on a slow phone, wait for one rather than skip it
+        let section = document.getElementById(id);
+        for (let t = 0; !section && t < 20; t++) {
+          if (!(await wait(150, alive))) return;
+          section = document.getElementById(id);
+        }
         if (!section) continue;
         if (!(await presentSection(section, alive))) return;
       }
